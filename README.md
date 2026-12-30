@@ -1,0 +1,72 @@
+# Petal & Cloud
+
+A first-person 3D barista game about running a small jasmine tea and whipped-cream shop. Brew the tea, pour to the line, shake in time, pipe the cream, place the pecans, and serve before patience runs out.
+
+Built with [three.js](https://threejs.org). Every model, sound and song is generated in code, so there are no asset files.
+
+## Play
+
+Open `index.html` in a desktop browser. It needs an internet connection the first time, because three.js and the fonts load from jsDelivr.
+
+| Control | Action |
+| --- | --- |
+| W A S D, Shift | Walk, hurry |
+| Mouse | Look around |
+| Click or E | Use a station, hold to pour |
+| Q or wheel, 1 to 9 | Switch order |
+| R | Recipe book |
+| Right click or E | Step back from a close-up |
+| Esc or P | Pause |
+
+Touch and game controllers also work.
+
+## What is in it
+
+- A 12-day career with an award at the end, then endless days
+- Rush hour, an endless high-score mode
+- 10 drinks, plus a signature drink you design yourself
+- Register, kiosk and delivery orders, including orders for two
+- Upgrades, decor, shop name, cup prints, regulars with gifts, stickers and drink photos
+- Surprise events: school rush, golden hour, power cut, health inspector
+
+Progress is saved in the browser at the end of each day.
+
+## Work on it
+
+Edit the files in `src/`, then rebuild the single page:
+
+```sh
+python3 build.py
+```
+
+The scripts are joined in filename order and share one scope, so there are no imports between them. `index.html` is generated: change `src/`, not the output.
+
+| File | Holds |
+| --- | --- |
+| `00-data.js` | Teas, recipes, prices, days, upgrades, themes, difficulty |
+| `05-extra.js` | Signature drink, cup styles, friendships |
+| `10-gfx.js`, `20-audio.js` | Materials, mesh kit, particles, sound and music |
+| `30-cup.js` | The drink model and how it is scored |
+| `40-people.js`, `50-shop.js` | Guests' looks, the room, the street, lighting |
+| `60-stations.js` | Everything behind the bar you can use |
+| `70-guests.js`, `75-events.js` | Guest behaviour, tickets, cleaning, events |
+| `80-player.js`, `85-pad.js` | Movement, input, hands, controller |
+| `90-game.js` | Game state, day flow, close-up modes, saving |
+| `92-coach.js`, `93-scrapbook.js`, `95-ui.js` | Tips, scrapbook, menus and HUD |
+| `99-main.js` | Renderer, main loop, start-up |
+
+Most balance changes only touch `00-data.js`.
+
+## Test
+
+An automated barista plays through several days and fails on any error:
+
+```sh
+npm install
+pip install playwright && playwright install chromium
+npm test
+```
+
+## Note
+
+The shop, brand and drinks are original, in the style of modern jasmine and whipped-cream tea shops.

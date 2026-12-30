@@ -1,0 +1,15 @@
+{
+  "name": "petal-and-cloud",
+  "version": "1.1.0",
+  "private": true,
+  "description": "A first-person 3D tea barista game built with three.js",
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "python3 tests/playthrough.py"
+  },
+  "devDependencies": {
+    "@fontsource/cherry-bomb-one": "5.3.0",
+    "@fontsource/zen-maru-gothic": "5.3.1",
+    "three": "0.180.0"
+  }
+}

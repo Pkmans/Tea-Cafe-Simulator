@@ -1,0 +1,42 @@
+/* ============================================================
+   SCRAPBOOK — stickers to collect, friends, drink photos
+   ============================================================ */
+const st = k => S.stat?.[k] || 0, bump = (k, n = 1) => { (S.stat ||= {})[k] = st(k) + n; checkStickers(); };
+const STICKERS = [
+  ['first', 'First sip', 'Serve your first drink', 'cup', '#a9cdb8', () => S.served >= 1],
+  ['fifty', 'Regular haunt', 'Serve 50 drinks', 'cup', '#ffd98a', () => S.served >= 50],
+  ['twohun', 'Street legend', 'Serve 200 drinks', 'bag', '#ff9f84', () => S.served >= 200],
+  ['perf', 'Spotless', 'Earn 10 five-star reviews', 'star', '#ffd15c', () => S.perfect >= 10],
+  ['streak', 'On a roll', 'Reach 8 perfect in a row', 'star', '#ff9f84', () => S.bestCombo >= 8],
+  ['pretty', 'Food stylist', 'Earn 10 presentation bonuses', 'cream', '#f8b8c0', () => st('pretty') >= 10],
+  ['brew', 'Tea whisperer', 'Lift 25 brews at the perfect moment', 'leaf', '#a9cdb8', () => st('brews') >= 25],
+  ['shake', 'Good rhythm', 'Land 15 perfect shakes', 'shake', '#bcd3ea', () => st('shakes') >= 15],
+  ['pair', 'Table for two', 'Finish 5 orders for two', 'heart', '#f8b8c0', () => st('pairs') >= 5],
+  ['tidy', 'House proud', 'Clear 15 tables or spills', 'home', '#bcd3ea', () => st('tidy') >= 15],
+  ['grade', 'Grade A', 'Pass a health inspection', 'heart', '#a9cdb8', () => st('inspect') >= 1],
+  ['spark', 'Lights on', 'Fix a power cut in 10 seconds', 'clock', '#ffd98a', () => st('spark') >= 1],
+  ['cat', 'Lap warmer', 'Pet Mochi 10 times', 'cat', '#ffcfa3', () => st('pets') >= 10],
+  ['sig', 'Mad scientist', 'Sell 10 of your signature drink', 'drop', '#d9c4ec', () => (S.made.sig || 0) >= 10],
+  ['menu', 'Whole board', 'Make every drink on the menu', 'book', '#cfe0a4', () => RECIPES.filter(r => !r.sig).every(r => S.made[r.id])],
+  ['friend', 'One of the family', 'Receive a gift from a regular', 'heart', '#ff9f84', () => Object.keys(S.gifts).length >= 1],
+  ['friends', 'Everyone knows you', 'Receive all six gifts', 'heart', '#ffd15c', () => Object.keys(S.gifts).length >= 6],
+  ['petal', 'In full bloom', 'Earn all three petals on 6 days', 'star', '#f8b8c0', () => Object.values(S.petals).filter(p => p >= 3).length >= 6],
+  ['critic', 'Tough crowd', 'Get five stars from the critic', 'q', '#cbbfe0', () => st('critic') >= 1],
+  ['rush', 'Rush hour hero', 'Score 1500 in Rush hour', 'clock', '#ffb59b', () => S.rush.best >= 1500],
+  ['gold', 'Golden Leaf', 'Win the festival award', 'leaf', '#ffcf5c', () => S.golden],
+];
+function checkStickers() { S.stick ||= {}; for (const [id, name, , ic, bg, ok] of STICKERS) if (!S.stick[id] && ok()) { S.stick[id] = 1; const now = performance.now(), at = Math.max(now, checkStickers.free || 0); checkStickers.free = at + 3600; setTimeout(() => { const e = document.createElement('div'); e.className = 'newst' + (['play', 'pos', 'top', 'shake'].includes(G.mode) && !PL.touch ? '' : ' hi'); e.innerHTML = `<i style="background:${bg}">${icon(ic)}</i><span>New sticker<b>${name}</b></span>`; document.body.append(e); AU.ready(); setTimeout(() => e.classList.add('out'), 3400); setTimeout(() => e.remove(), 3900); }, at - now); } }
+function friendPic(n) { // little portrait photographed from the 3D character
+  SHOP.pics ||= {}; if (SHOP.pics[n]) return SHOP.pics[n]; const { s, cam } = thumbFor.st, W = 220, spr = renderer.getPixelRatio(), p = new Person({ ...REGULARS.find(r => r.name === n).look }); p.mood = 'happy'; p.update(.01); p.group.rotation.y = .22; s.add(p.group); cam.position.set(0, 1.42, 3.2); cam.lookAt(0, 1.24, 0); renderer.setPixelRatio(1); renderer.setSize(W, W, false); renderer.setClearColor(0, 0); renderer.render(s, cam);
+  const cv = document.createElement('canvas'); cv.width = cv.height = W; cv.getContext('2d').drawImage(renderer.domElement, 0, 0); p.dispose(); renderer.setPixelRatio(spr); resize(); return SHOP.pics[n] = cv.toDataURL();
+}
+const Scrap = {
+  tab: 'st',
+  open() {
+    const got = STICKERS.filter(s => S.stick?.[s[0]]).length, tabs = [['st', `Stickers ${got}/${STICKERS.length}`], ['fr', 'Friends'], ['al', `Photos ${S.album.length}`]];
+    const body = { st: () => `<div class="stks">${STICKERS.map(([id, n, d, ic, bg]) => { const on = S.stick?.[id]; return `<div class="${on ? 'on' : ''}"><i style="background:${on ? bg : '#e4d8bd'}">${icon(ic)}</i><b>${n}</b><small>${d}</small></div>`; }).join('')}</div>`,
+      fr: () => `<div class="frs">${REGULARS.map(r => { const f = FRIENDS[r.name], h = hearts(r.name), g = S.gifts[r.name]; return `<div><img alt="" src="${friendPic(r.name)}"><div><b>${r.name}</b><span class="hr">${'♥'.repeat(h)}<s>${'♥'.repeat(5 - h)}</s></span><p>${h ? `Usually has ${RMAP[r.fav].name}, ${SWEET[r.sweet].toLowerCase()}.` : 'You have not met properly yet.'}</p><p class="g">${g ? `Gave you a ${f.gift.toLowerCase()}. ${f.note}` : h ? `${3 - h} more great ${3 - h === 1 ? 'cup' : 'cups'} and they will bring something.` : `Drops in from day ${r.day}.`}</p></div></div>`; }).join('')}</div>`,
+      al: () => S.album.length ? `<div class="alb">${[...S.album].reverse().map((a, i) => `<div class="pola" style="transform:rotate(${[-2, 1.5, -1, 2.2][i % 4]}deg)"><img alt="" src="${a.img}"><b>${esc(a.r)}</b>Day ${a.d}, for ${esc(a.n)}</div>`).join('')}</div>` : '<p class="lead">Your best cup of each day gets its photo here. Finish a day to add the first one.</p>' }[this.tab]();
+    UI.modal(`<div class="panel card x"><div class="top"><h2>Scrapbook</h2><button class="btn jade" data-x>Close</button></div><div class="tabs">${tabs.map(([k, l]) => `<button data-k="${k}" class="${k === this.tab ? 'on' : ''}">${l}</button>`).join('')}</div>${body}</div>`, m => m.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { this.tab = b.dataset.k; AU.click(); this.open(); $('#modal .panel').style.animation = 'none'; }));
+  },
+};
