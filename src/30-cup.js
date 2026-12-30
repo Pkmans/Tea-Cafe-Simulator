@@ -133,7 +133,7 @@ class Cup {
     const e = ends[k]; this.tip.position.set(e[0], e[1] + (amt > .5 ? .05 : 0), e[2]); this.tip.scale.set(e[3] * .98, e[3] * (amt > .5 ? 1.5 : .95), e[3] * .98);
   }
   // local position (cup space, relative to topG) on the cream or liquid for polar (rho 0..1)
-  topPos(x, z) { const rho = Math.hypot(x, z) / (CREAM_R * .98); return this.creamM ? creamHeight(rho, this.creamAmt) * CREAM_R : 0; }
+  topPos(x, z) { if (this.pipe) return Math.max(.05, this.pipe.pile.at(x / CREAM_R, z / CREAM_R) - .05) * CREAM_R; const rho = Math.hypot(x, z) / (CREAM_R * .98); return this.creamM ? creamHeight(rho, this.creamAmt) * CREAM_R : 0; }
   dropPecan(x, z, instant) {
     for (let k = 0; k < 10; k++) { const hit = this.topG.children.find(m => m.isMesh && !m.isInstancedMesh && Math.hypot(m.position.x - x, m.position.z - z) < .021); if (!hit) break; const a = Math.atan2(z - hit.position.z, x - hit.position.x) + (k ? .9 : .2); x = hit.position.x + Math.cos(a) * .0225; z = hit.position.z + Math.sin(a) * .0225; const l = Math.hypot(x, z); if (l > .041) { x *= .041 / l; z *= .041 / l; } } // nudge off a neighbour
     const m = new THREE.Mesh(pecanGeo, pecanMat); m.scale.setScalar(.0165); m.castShadow = true; const y = this.topPos(x, z) + .003;
@@ -160,7 +160,7 @@ class Cup {
     if (this.st) { this.st.material.map.dispose(); this.st.material.map = t; return; }
     const { r0, r1, h } = this.d, m = this.st = new THREE.Mesh(new THREE.CylinderGeometry(lerp(r0, r1, .62) + .0012, lerp(r0, r1, .32) + .0012, h * .3, 12, 1, true, -.55, 1.1), new THREE.MeshStandardMaterial({ map: t, roughness: .7, alphaTest: .5 })); m.position.y = h * .47; m.renderOrder = 7; this.group.add(m);
   }
-  dispose() { this.group.parent?.remove(this.group); this.liq.geometry.dispose(); this.liq.material.dispose(); if (this.st) { this.st.material.map.dispose(); this.st.material.dispose(); this.st.geometry.dispose(); } for (const o of [...this.bits.children, ...this.topG.children]) if (o.isInstancedMesh) { o.material.dispose(); o.dispose(); } this.creamM?.material.dispose(); }
+  dispose() { this.group.parent?.remove(this.group); this.liq.geometry.dispose(); this.liq.material.dispose(); if (this.st) { this.st.material.map.dispose(); this.st.material.dispose(); this.st.geometry.dispose(); } for (const o of [...this.bits.children, ...this.topG.children]) if (o.isInstancedMesh) { o.material.dispose(); o.dispose(); } this.creamM?.material.dispose(); if (this.pipe) this.creamM?.geometry.dispose(); }
   static finished(spec) { // instant perfect drink for thumbnails and props
     const r = RMAP[spec.r], c = new Cup(spec.size || 'M'); if (r.addin) c.addAddin(r.addin);
     c.addLiquid('tea', r.tea, r.teaAmt, TEAS[r.tea].color); if (r.milk) c.addLiquid('milk', r.milk, r.milkAmt, MILKS[r.milk].color); c.syrup = r.syrup; c.pumps = 2; if (spec.ice !== 0) c.addIce(); c.shaken = true; c.refresh();

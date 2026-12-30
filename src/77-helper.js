@@ -1,5 +1,5 @@
 /* ============================================================
-   HELPER + WISHES — Mei at the register, and one small daily wish
+   HELPER + WISHES — Suki at the register, and one small daily wish
    ============================================================ */
 const WAGE = 9;
 const Helper = {
@@ -11,7 +11,7 @@ const Helper = {
     const on = this.on(); if (!on) { if (this.p) this.p.group.visible = false; return; } if (!this.p) this.make(); const p = this.p, D = G.day; p.group.visible = true; if (this.day !== D) { this.day = D; this.t = 0; this.idle = 5; this.hi = false; }
     if (!this.hi && G.mode === 'play' && D.phase === 'prep') { this.hi = true; after(1.4, () => { this.say(pick(['Morning! I have the register.', 'Apron on, ready when you are.', 'You brew, I will take orders.'])); p.tapT = 1.2; AU.talk(1.35, 6); }); }
     const g = G.regQ[0], busy = g?.atSpot && G.mode !== 'pos' && D.phase !== 'prep' && G.power;
-    if (busy) { this.t += dt; if (this.t > .8 && this.g !== g) { this.g = g; this.say('Hi! What can I get you?', 2, ''); AU.talk(1.35, 5); p.talkT = .8; after(1.6, () => { if (G.regQ[0] === g) { g.p.talkT = 1; AU.talk(g.voice, 6); } }); } if (this.t > 3.2) p.tapT = .2; if (this.t > 6) this.take(g); } else this.t = Math.max(0, this.t - dt * 2);
+    if (busy) { this.t += dt; if (this.t > .8 && this.g !== g) { this.g = g; this.say(g.spec.usual ? `${g.name} wants the usual. Remember it?` : 'Hi! What can I get you?', g.spec.usual ? 5 : 2, ''); AU.talk(1.35, 5); p.talkT = .8; after(1.6, () => { if (G.regQ[0] === g) { g.p.talkT = 1; AU.talk(g.voice, 6); } }); } if (this.t > 3.2) p.tapT = .2; if (this.t > (g.spec.usual ? 13 : 6)) this.take(g); } else this.t = Math.max(0, this.t - dt * 2);
     const to = busy ? Math.PI + .5 : Math.PI + (Math.sin(G.t * .23) > .3 ? .95 : 0); p.group.rotation.y = damp(p.group.rotation.y, to, 4, dt); this.idle -= dt; if (this.idle < 0) { this.idle = rand(20, 34); if (!busy && D.phase === 'open' && G.mode === 'play') this.say(G.combo >= 3 ? pick(['You are on fire today!', 'They love it!']) : SHOP.tables.some(t => t.trash) ? 'A table needs clearing.' : pick(['Smells so good in here.', 'Nice pour!', 'I could drink five of these.']), 2.4, ''); }
     p.mood = G.combo >= 3 ? 'happy' : 'neutral'; const q = p.group.position, dx = PL.x - q.x, dz = PL.z - q.z, d = Math.hypot(dx, dz); if (d < .42 && G.mode === 'play') { PL.x = q.x + (dx / (d || 1)) * .42; PL.z = q.z + (dz / (d || 1)) * .42; } p.update(dt);
   },
