@@ -38,7 +38,7 @@ Object.assign(NET, {
 
   /* ----- connecting ----- */
   async lib() { if (window.Peer) return; await new Promise((ok, no) => { const s = document.createElement('script'); s.src = PEERJS[0]; s.integrity = PEERJS[1]; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = () => no(new Error('load')); document.head.append(s); }); },
-  opts() { return window.__peer || { debug: 0 }; },
+  opts() { return window.__peer || { debug: 0, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478', 'turn:eu-0.turn.peerjs.com:3478?transport=tcp'], username: 'peerjs', credential: 'peerjsp' }] } }; },
   set(status, err = '') { this.status = status; this.err = err; if ($('#coop')) this.panel(1); else if (G.mode === 'menu') UI.menu(); },
   async open() { // start a shop others can join
     this.close(true); this.role = 'host'; this.set('Getting a code…'); try { await this.lib(); } catch { return this.fail('net'); }
