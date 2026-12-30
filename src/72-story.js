@@ -82,10 +82,14 @@ const Story = {
   },
   speak() { const c = this.cur; c.g.p.talkT = 1.5; AU.talk(c.g.voice, 7); UI.talkDraw(); },
   next() { const c = this.cur; if (!c || c.phase === 'ask' || (c.at && G.t - c.at < .25)) return; c.at = G.t; if (c.phase === 'reply') return this.end(); if (c.k < c.lines.length - 1) { c.k++; this.speak(); } else { c.phase = 'ask'; AU.click(); UI.talkDraw(); } },
-  choose(j) { const c = this.cur; if (!c || c.phase !== 'ask' || !c.ch.q[j]) return; c.pick = j; c.phase = 'reply'; c.at = G.t; AU.click(); const s = (S.story ||= {})[c.n] ||= { c: 0, a: [] }; s.c = c.i + 1; s.a[c.i] = j; c.g.p.mood = 'happy'; this.speak(); if (s.c >= 5) bump('stories'); checkStickers(); },
+  choose(j) { const c = this.cur; if (!c || c.phase !== 'ask' || !c.ch.q[j]) return; c.pick = j; c.phase = 'reply'; c.at = G.t; AU.click(); const s = (S.story ||= {})[c.n] ||= { c: 0, a: [] }; s.c = c.i + 1; s.a[c.i] = j; c.g.p.mood = 'happy'; this.speak(); NET.op('story', c.n, c.i, j); if (s.c >= 5 && !NET.guest) bump('stories'); checkStickers(); },
   end() {
-    const c = this.cur, g = c.g; this.cur = null; UI.talk(false); G.mode = 'play'; G.cine = null; G.lock = .2; G.chat = null; g.bubble(pick(['See you soon!', 'Thank you for listening.', 'Until next time.']), 2.4, 'good'); FX.burst('heart', g.p.group.position.clone().add(new V3(0, 1.7, 0)), 7, { size: .08, speed: .4, up: .8, g: .8, color: ['#ff8a6b', '#ffb0b8'], life: 1.3 }); G.day.talks = (G.day.talks || 0) + 1;
-    if (c.i === 4) { const p = STORY[c.n].perk; AU.fanfare(); UI.banner(p[0]); after(.6, () => toast(p[1], 'good')); } else AU.good(); if (g.carry2 || !g.toSeat()) g.leave('happy'); UI.dirty = true; Store.save();
+    const c = this.cur, g = c.g; this.cur = null; UI.talk(false); G.mode = 'play'; G.cine = null; G.lock = .2; if (NET.guest) { NET.op('storyEnd', c.n, c.i); G.chat = null; return; } this.part(g, c.n, c.i);
+  },
+  part(g, n, i) { // saying goodbye
+    if (g.state !== 'chat') { G.chat = null; return; }
+    G.chat = null; g.bubble(pick(['See you soon!', 'Thank you for listening.', 'Until next time.']), 2.4, 'good'); FX.burst('heart', g.p.group.position.clone().add(new V3(0, 1.7, 0)), 7, { size: .08, speed: .4, up: .8, g: .8, color: ['#ff8a6b', '#ffb0b8'], life: 1.3 }); G.day.talks = (G.day.talks || 0) + 1;
+    if (i === 4) { const p = STORY[n].perk; AU.fanfare(); UI.banner(p[0]); after(.6, () => toast(p[1], 'good')); } else AU.good(); if (g.p.carry2 || !g.toSeat()) g.leave('happy'); UI.dirty = true; Store.save();
   },
 };
 /* "The usual, please": a regular you know trusts you to remember */

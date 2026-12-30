@@ -20,6 +20,16 @@ Open `index.html` in a desktop browser. It needs an internet connection the firs
 
 Touch and game controllers also work.
 
+## Play together
+
+Choose **Play together** in the menu, get a link and send it to a friend. The host's browser runs the shop and keeps the save, so both pages need to stay open. The players' browsers connect directly through [PeerJS](https://peerjs.com), whose free public server introduces them. Both players need the same version of the game.
+
+If a connection fails, open `connection-test.html` on each side to see what the network allows.
+
+| Key | Call out to your partner |
+| --- | --- |
+| Z X C V | On it, need a hand, nice one, brew more tea |
+
 ## What is in it
 
 - A 12-day career with an award at the end, then endless days
@@ -31,6 +41,7 @@ Touch and game controllers also work.
 - A helper to hire for the register, and a small wish every day
 - Hands-on drink making: heat the water, shake to a beat, pipe swirls, blossoms and hearts by hand
 - Six regulars with five-chapter stories, choices and a lasting perk each
+- Two-player co-op: one player hosts, the other joins with a link
 - Surprise events: school rush, golden hour, power cut, health inspector
 
 Progress is saved in the browser at the end of each day.
@@ -61,6 +72,7 @@ The scripts are joined in filename order and share one scope, so there are no im
 | `80-player.js`, `85-pad.js` | Movement, input, hands, controller |
 | `90-game.js` | Game state, day flow, close-up modes, saving |
 | `92-coach.js`, `93-scrapbook.js`, `95-ui.js` | Tips, scrapbook, menus and HUD |
+| `96-coop.js` | Two-player co-op over a direct browser connection |
 | `99-main.js` | Renderer, main loop, start-up |
 
 Most balance changes only touch `00-data.js`.

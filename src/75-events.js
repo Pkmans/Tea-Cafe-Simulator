@@ -22,9 +22,9 @@ const EVENTS = {
 function startEvent(id) { const e = EVENTS[id]; G.ev = { id, left: e.dur, ...{ t: e.t, d: e.d } }; UI.banner(e.t); AU.door(); e.go(); G.day.evDone = (G.day.evDone || 0) + 1; UI.dirty = true; }
 function stopEvent(quiet) { const e = G.ev; if (!e) return; G.ev = null; if (!quiet) EVENTS[e.id].end?.(); UI.dirty = true; }
 function updateEvents(dt) {
-  const D = G.day; if (G.ev) { G.ev.left -= dt; if (G.ev.id === 'power') G.powerT += dt; if (G.ev.left <= 0) stopEvent(); }
-  else if (D.phase === 'open' && (D.n >= 3 || G.rush)) { D.evAt ??= G.rush ? 70 : D.length * rand(.3, .6); if (D.t >= D.evAt && (G.rush || !D.evDone) && D.length - D.t > 50 && G.mode === 'play') { D.evAt = G.rush ? D.t + rand(70, 110) : 1e12; const pool = ['bus', 'golden', 'power']; if (clean() < 1 && !G.rush) pool.push('inspect', 'inspect'); startEvent(pick(pool.filter(x => x !== G.lastEv))); G.lastEv = G.ev?.id; } }
-  if (D.phase === 'closing' && G.ev && G.ev.id !== 'power') stopEvent();
+  const D = G.day; if (NET.guest) { if (G.ev) G.ev.left -= dt; } else if (G.ev) { G.ev.left -= dt; if (G.ev.id === 'power') G.powerT += dt; if (G.ev.left <= 0) stopEvent(); }
+  else if (D.phase === 'open' && (D.n >= 3 || G.rush)) { D.evAt ??= G.rush ? 70 : D.length * rand(.3, .6); if (D.t >= D.evAt && (G.rush || !D.evDone) && D.length - D.t > 50 && (G.mode === 'play' || NET.on)) { D.evAt = G.rush ? D.t + rand(70, 110) : 1e12; const pool = ['bus', 'golden', 'power']; if (clean() < 1 && !G.rush) pool.push('inspect', 'inspect'); startEvent(pick(pool.filter(x => x !== G.lastEv))); G.lastEv = G.ev?.id; } }
+  if (!NET.guest && D.phase === 'closing' && G.ev && G.ev.id !== 'power') stopEvent();
   SHOP.pw = damp(SHOP.pw ?? 1, G.power ? 1 : 0, G.power ? 14 : 9, dt); const pw = SHOP.pw, k = lerp(.4, 1, pw); SHOP.hemi.intensity *= k; SHOP.key.intensity *= lerp(.2, 1, pw); SHOP.pts.forEach(p => p.intensity *= pw); MAT.glow.color.setScalar(lerp(.25, 1, pw)); G.scene.environmentIntensity = .42 * k; if (G.ev?.id === 'golden') { SHOP.key.color.set('#ffcf85'); SHOP.key.intensity *= 1.2; }
 }
 function buildBreaker(root) {

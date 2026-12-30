@@ -8,8 +8,8 @@ const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
 const rand = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 // timers that follow game time, so they pause with the game
-const TM = []; const after = (s, f) => TM.push({ s, f });
-function runTimers(dt) { for (const t of [...TM]) if ((t.s -= dt) <= 0) { TM.splice(TM.indexOf(t), 1); t.f(); } }
+const TM = []; const after = (s, f) => TM.push({ s, f, sc: NET.scope });
+function runTimers(dt) { for (const t of [...TM]) if ((t.s -= dt) <= 0) { TM.splice(TM.indexOf(t), 1); const sc = NET.scope; NET.scope = t.sc; try { t.f(); } finally { NET.scope = sc; } } }
 const smooth = t => t * t * (3 - 2 * t);
 const FONT = '"Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Nunito", sans-serif';
 const FONT_D = '"Cherry Bomb One", "Zen Maru Gothic", cursive';

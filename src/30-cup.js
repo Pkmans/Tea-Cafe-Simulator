@@ -65,7 +65,7 @@ class Cup {
     this.build();
   }
   build() {
-    const { h, r0, r1 } = this.d, g = this.group = new THREE.Group();
+    const { h, r0, r1 } = this.d, g = this.group ||= new THREE.Group(); this.tl = [];
     const cg = _cupGeo[this.size] ||= { cup: new THREE.LatheGeometry([[0, .002], [r0, .002], [r1, h], [r1 + .0035, h + .001], [r1 + .0035, h + .005], [r1, h + .006]].map(p => new THREE.Vector2(...p)), 32), print: new THREE.CylinderGeometry(lerp(r0, r1, .86) + .0006, lerp(r0, r1, .12) + .0006, h * .74, 32, 1, true) };
     _printMat ||= new THREE.MeshStandardMaterial({ map: cupPrint(), transparent: true, opacity: .92, depthWrite: false, roughness: .5 });
     this.body = new THREE.Mesh(cg.cup, cupMat); this.body.renderOrder = 6; g.add(this.body);
@@ -138,12 +138,12 @@ class Cup {
     for (let k = 0; k < 10; k++) { const hit = this.topG.children.find(m => m.isMesh && !m.isInstancedMesh && Math.hypot(m.position.x - x, m.position.z - z) < .021); if (!hit) break; const a = Math.atan2(z - hit.position.z, x - hit.position.x) + (k ? .9 : .2); x = hit.position.x + Math.cos(a) * .0225; z = hit.position.z + Math.sin(a) * .0225; const l = Math.hypot(x, z); if (l > .041) { x *= .041 / l; z *= .041 / l; } } // nudge off a neighbour
     const m = new THREE.Mesh(pecanGeo, pecanMat); m.scale.setScalar(.0165); m.castShadow = true; const y = this.topPos(x, z) + .003;
     const a = Math.atan2(z, x), rho = Math.hypot(x, z) / CREAM_R; m.rotation.set(0, rand(TAU), 0); const tilt = new THREE.Quaternion().setFromAxisAngle(new V3(Math.sin(a), 0, -Math.cos(a)), -.62 * clamp(rho * 1.6)); m.quaternion.premultiply(tilt);
-    m.position.set(x, instant ? y : y + .09, z); m.userData = { y, v: 0, falling: !instant }; this.topG.add(m); this.tops.pecan = (this.tops.pecan || 0) + 1; return m;
+    m.position.set(x, instant ? y : y + .09, z); m.userData = { y, v: 0, falling: !instant }; this.topG.add(m); this.tl.push(['pecan', Math.round(x * 1e5), Math.round(z * 1e5)]); this.tops.pecan = (this.tops.pecan || 0) + 1; return m;
   }
   sprinkle(kind, x, z, instant) {
     let im = this['im_' + kind];
     if (!im) { im = this['im_' + kind] = new THREE.InstancedMesh(_tg[kind] ||= TOPGEO[kind](), new THREE.MeshStandardMaterial({ color: TOPS[kind].color, roughness: .7, side: THREE.DoubleSide }), 70); im.count = 0; im.frustumCulled = false; im.castShadow = false; this.topG.add(im); }
-    if (im.count >= 70) return; const o = Cup._o ||= new THREE.Object3D(), s = TOPSIZE[kind]; o.position.set(x, this.topPos(x, z) + s * .4, z); o.rotation.set(rand(-.6, .6), rand(TAU), rand(-.6, .6)); o.scale.setScalar(s * rand(.75, 1.2)); o.updateMatrix(); im.setMatrixAt(im.count++, o.matrix); im.instanceMatrix.needsUpdate = true; this.tops[kind] = (this.tops[kind] || 0) + 1;
+    if (im.count >= 70) return; const o = Cup._o ||= new THREE.Object3D(), s = TOPSIZE[kind]; o.position.set(x, this.topPos(x, z) + s * .4, z); o.rotation.set(rand(-.6, .6), rand(TAU), rand(-.6, .6)); o.scale.setScalar(s * rand(.75, 1.2)); o.updateMatrix(); im.setMatrixAt(im.count++, o.matrix); im.instanceMatrix.needsUpdate = true; this.tl.push([kind, Math.round(x * 1e5), Math.round(z * 1e5)]); this.tops[kind] = (this.tops[kind] || 0) + 1;
   }
   update(dt) { for (const m of this.topG.children) if (m.userData.falling) { m.userData.v -= 1.6 * dt; m.position.y += m.userData.v * dt; if (m.position.y <= m.userData.y) { m.position.y = m.userData.y; m.userData.falling = false; AU.tok(); } } if (this.dirty) { this.dirty = false; this.refresh(); } }
   addLid() {

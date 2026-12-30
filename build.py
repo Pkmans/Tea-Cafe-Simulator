@@ -1,8 +1,9 @@
 """Joins src/ into one playable index.html. Run: python3 build.py"""
-import glob, os
+import glob, hashlib, os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 src=lambda p:open('src/'+p).read()
 js=''.join(open(f).read()+'\n' for f in sorted(glob.glob('src/[0-9]*.js')))
+js=js.replace('@@BUILD@@',hashlib.md5(js.encode()).hexdigest()[:8])
 imports='''import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';

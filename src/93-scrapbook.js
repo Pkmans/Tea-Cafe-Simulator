@@ -1,7 +1,7 @@
 /* ============================================================
    SCRAPBOOK — stickers to collect, friends, drink photos
    ============================================================ */
-const st = k => S.stat?.[k] || 0, bump = (k, n = 1) => { (S.stat ||= {})[k] = st(k) + n; checkStickers(); };
+const st = k => S.stat?.[k] || 0, bump = (k, n = 1) => { if (NET.guest) { NET.op('bump', k, n); return; } (S.stat ||= {})[k] = st(k) + n; checkStickers(); };
 const STICKERS = [
   ['first', 'First sip', 'Serve your first drink', 'cup', '#a9cdb8', () => S.served >= 1],
   ['fifty', 'Regular haunt', 'Serve 50 drinks', 'cup', '#ffd98a', () => S.served >= 50],
@@ -32,9 +32,10 @@ const STICKERS = [
   ['usual', 'You remembered', 'Get 6 usuals right from memory', 'heart', '#ffcfa3', () => st('usual') >= 6],
   ['story', 'Good listener', "Finish one regular's story", 'talk', '#f8b8c0', () => st('stories') >= 1],
   ['stories', 'Part of the street', 'Finish all six stories', 'talk', '#ffd15c', () => st('stories') >= 6],
+  ['coop', 'Two aprons', 'Finish a day with a friend', 'heart', '#bcd3ea', () => st('coop') >= 1],
   ['gold', 'Golden Leaf', 'Win the festival award', 'leaf', '#ffcf5c', () => S.golden],
 ];
-function checkStickers() { S.stick ||= {}; for (const [id, name, , ic, bg, ok] of STICKERS) if (!S.stick[id] && ok()) { S.stick[id] = 1; const now = performance.now(), at = Math.max(now, checkStickers.free || 0); checkStickers.free = at + 3600; setTimeout(() => { const e = document.createElement('div'); e.className = 'newst' + (INPLAY.includes(G.mode) && !PL.touch ? '' : ' hi'); e.innerHTML = `<i style="background:${bg}">${icon(ic)}</i><span>New sticker<b>${name}</b></span>`; document.body.append(e); AU.ready(); setTimeout(() => e.classList.add('out'), 3400); setTimeout(() => e.remove(), 3900); }, at - now); } }
+function checkStickers() { if (NET.guest) return; S.stick ||= {}; for (const [id, name, , ic, bg, ok] of STICKERS) if (!S.stick[id] && ok()) { S.stick[id] = 1; const now = performance.now(), at = Math.max(now, checkStickers.free || 0); checkStickers.free = at + 3600; setTimeout(() => { const e = document.createElement('div'); e.className = 'newst' + (INPLAY.includes(G.mode) && !PL.touch ? '' : ' hi'); e.innerHTML = `<i style="background:${bg}">${icon(ic)}</i><span>New sticker<b>${name}</b></span>`; document.body.append(e); AU.ready(); setTimeout(() => e.classList.add('out'), 3400); setTimeout(() => e.remove(), 3900); }, at - now); } }
 function friendPic(n) { // little portrait photographed from the 3D character
   SHOP.pics ||= {}; if (SHOP.pics[n]) return SHOP.pics[n]; const { s, cam } = thumbFor.st, W = 220, spr = renderer.getPixelRatio(), p = new Person({ ...REGULARS.find(r => r.name === n).look }); p.mood = 'happy'; p.update(.01); p.group.rotation.y = .22; s.add(p.group); cam.position.set(0, 1.42, 3.2); cam.lookAt(0, 1.24, 0); renderer.setPixelRatio(1); renderer.setSize(W, W, false); renderer.setClearColor(0, 0); renderer.render(s, cam);
   const cv = document.createElement('canvas'); cv.width = cv.height = W; cv.getContext('2d').drawImage(renderer.domElement, 0, 0); p.dispose(); renderer.setPixelRatio(spr); resize(); return SHOP.pics[n] = cv.toDataURL();

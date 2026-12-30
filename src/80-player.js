@@ -31,7 +31,7 @@ const HAND = {
 };
 
 /* ---------- held items ---------- */
-function takeCup(size, ticket) { const c = new Cup(size); c.blend = 0; c.group.position.copy(ST['cup' + size].center); G.scene.add(c.group); G.cups.push(c); G.held = { type: 'cup', cup: c }; const t = ticket || (G.sel && !G.sel.cup ? G.sel : G.tickets.find(t => !t.cup)); if (t) bindCup(c, t); AU.pick(); UI.dirty = true; return c; }
+function takeCup(size, ticket) { const c = new Cup(size); c.blend = 0; c.group.position.copy(ST['cup' + size].center); G.scene.add(c.group); G.cups.push(c); G.held = { type: 'cup', cup: c }; const t = ticket || (G.sel && !G.sel.cup ? G.sel : G.tickets.find(t => !t.cup && !(NET.on && NET.peer.n === t.num)) || G.tickets.find(t => !t.cup)); if (t) bindCup(c, t); AU.pick(); UI.dirty = true; return c; }
 function dropHeld() { const c = heldCup(); if (c) { if (c.ticket) { c.ticket.cup = null; } c.dead = true; c.dispose(); G.cups.splice(G.cups.indexOf(c), 1); } G.held = null; UI.dirty = true; }
 function dip(st, t = .4) { const c = heldCup(); if (c) c.visit = { p: st.slot, t }; }
 function sealCup() { const c = heldCup(); c.visit = { p: ST.seal.slot, t: 1.05 }; G.lock = 1.05; after(.33, () => { ST.seal.kick = 1; }); after(.56, () => { if (!c.dead) { c.addLid(); AU.seal(); FX.burst('star', c.group.position.clone().add(new V3(0, .2, 0)), 5, { size: .03, speed: .3, color: '#fff6d8' }); UI.dirty = true; } }); }
@@ -99,7 +99,7 @@ function initInput() {
     if (e.target.matches?.('input,select')) return; const inGame = INPLAY.includes(G.mode); if (map[e.code]) { PL.keys[map[e.code]] = true; if (inGame && !G.paused) e.preventDefault(); } if (e.repeat) return;
     if (e.code === 'Escape' || e.code === 'KeyP') { if (UI.closeTop()) return; if (inGame) { G.paused ? resume() : pause(); } return; } if (!inGame || G.paused) return;
     if (e.code === 'KeyE' || e.code === 'Space') { e.preventDefault(); if (G.mode === 'play') press(); else if (e.code === 'KeyE' && ['pos', 'top', 'pipe'].includes(G.mode)) stepBack(); else handDown(); } if (G.mode === 'talk' && /^Digit[1-3]$/.test(e.code)) return Story.choose(+e.code.slice(5) - 1);
-    if (e.code === 'KeyQ') cycleTicket(e.shiftKey ? -1 : 1); if (e.code === 'KeyR' || e.code === 'KeyB') { UI.openBook(true); } if (/^Digit[1-9]$/.test(e.code)) { const t = G.tickets[+e.code.slice(5) - 1]; if (t) selectTicket(t); }
+    if (NET.on && 'ZXCV'.includes(e.code.slice(3)) && e.code.length === 4) NET.say('ZXCV'.indexOf(e.code[3])); if (e.code === 'KeyQ') cycleTicket(e.shiftKey ? -1 : 1); if (e.code === 'KeyR' || e.code === 'KeyB') { UI.openBook(true); } if (/^Digit[1-9]$/.test(e.code)) { const t = G.tickets[+e.code.slice(5) - 1]; if (t) selectTicket(t); }
   });
   addEventListener('keyup', e => { if (map[e.code]) PL.keys[map[e.code]] = false; if (e.code === 'KeyE' || e.code === 'Space') { release(); handUp(); } }); addEventListener('blur', () => { PL.keys = {}; endPour(); handUp(); });
   document.addEventListener('pointerlockchange', () => { const was = PL.locked; PL.locked = !!document.pointerLockElement; if (PL.locked && (G.paused || !INPLAY.includes(G.mode))) { PL.wantUnlock = true; document.exitPointerLock(); return; } document.body.classList.toggle('locked', PL.locked); if (was && !PL.locked && !PL.wantUnlock && INPLAY.includes(G.mode) && !G.paused) pause(); PL.wantUnlock = false; if (PL.locked) { PL.everLocked = true; CUR.x = innerWidth / 2; CUR.y = innerHeight / 2; moveCursor(0, 0); } });

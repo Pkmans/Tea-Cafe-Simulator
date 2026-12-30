@@ -4,7 +4,7 @@
    ============================================================ */
 const INPLAY = ['play', 'pos', 'top', 'shake', 'pipe', 'kettle', 'talk'];
 const craftOn = () => S.opt.craft !== 'simple';
-const easeT = () => ['pipe', 'shake', 'kettle', 'top'].includes(G.mode) ? .4 : G.mode === 'pos' ? .5 : 1; // the shop waits a little while your hands are busy
+const easeT = () => NET.on ? .85 : ['pipe', 'shake', 'kettle', 'top'].includes(G.mode) ? .4 : G.mode === 'pos' ? .5 : 1; // the shop waits a little while your hands are busy
 const tolNow = () => DIFF[S.opt.diff].tol;
 
 /* ---------- Water: heat the kettle, let go at the right temperature ---------- */
@@ -91,7 +91,7 @@ function artScore(pile, id) { // how closely the cream matches the shape, 0..1
 }
 /* the cream mesh: rings of vertices added along the path */
 function pipeBegin(c, kind, art = 'swirl') {
-  if (c.pipe) return; const P = c.pipe = { pile: new Pile(ARTS[art].r), n: 0, U: new V3(1, 0, 0), pos: new Float32Array((PIPE_MAX + 4) * PIPE_N * 3), nor: new Float32Array((PIPE_MAX + 4) * PIPE_N * 3), tw: 0, gap: 0, since: 0 }, idx = [];
+  if (c.pipe) return; const P = c.pipe = { pile: new Pile(ARTS[art].r), n: 0, U: new V3(1, 0, 0), pos: new Float32Array((PIPE_MAX + 4) * PIPE_N * 3), nor: new Float32Array((PIPE_MAX + 4) * PIPE_N * 3), tw: 0, gap: 0, since: 0, log: [], art }, idx = [];
   for (let i = 0; i < PIPE_MAX + 3; i++) for (let j = 0; j < PIPE_N; j++) { const p = i * PIPE_N + j, q = i * PIPE_N + (j + 1) % PIPE_N; idx.push(p, q, p + PIPE_N, q, q + PIPE_N, p + PIPE_N); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(P.nor, 3)); g.setIndex(idx); g.setDrawRange(0, 0); const m = new THREE.MeshStandardMaterial({ color: CREAMS[kind].color, roughness: .6, emissive: CREAMS[kind].color, emissiveIntensity: .05, side: THREE.DoubleSide });
   c.creamM = new THREE.Mesh(g, m); c.creamM.scale.setScalar(CREAM_R); c.creamM.castShadow = c.creamM.receiveShadow = true; c.creamM.frustumCulled = false; c.group.add(c.creamM); c.cream = kind; c.refresh();
@@ -102,6 +102,7 @@ function pipeRing(P, i, x, y, z, r, T, tilt = 0) {
   for (let j = 0; j < PIPE_N; j++) { const b = j / PIPE_N * TAU, w = Math.cos(b * 5 + P.tw), k = r * (1 + .1 * w), dk = -r * .5 * Math.sin(b * 5 + P.tw), cs = Math.cos(b), sn = Math.sin(b), q = (i * PIPE_N + j) * 3, a = cs * k, e = sn * k, na = k * cs + dk * sn, ne = k * sn - dk * cs, l0 = Math.hypot(na, ne) || 1, tl = l0 * tilt, l = Math.hypot(l0, tl); for (const [o, u, v, t, w] of [[0, _pu.x, _pv.x, x, T.x], [1, _pu.y, _pv.y, y, T.y], [2, _pu.z, _pv.z, z, T.z]]) { P.pos[q + o] = t + u * a + v * e; P.nor[q + o] = (u * na + v * ne + w * tl) / l; } }
 }
 function pipeAdd(c, x, z, da, fresh) { // x, z in cream units, local to the cup
+  c.pipe.log.push(Math.round(x * 1e3), Math.round(z * 1e3), Math.round(da * 1e5) * (fresh ? -1 : 1));
   const P = c.pipe, l = Math.hypot(x, z), lim = .72; if (l > lim) { x *= lim / l; z *= lim / l; } const was = P.pile.last, p = P.pile.add(x, z, da, fresh); c.creamAmt = Math.min(1.25, c.creamAmt + da);
   if (fresh || !was) { if (P.n) { pipeRing(P, P.n, was.x, was.y, was.z, 1e-4, _pt.set(0, 1, 0)); P.n++; } _pt.set(0, 1, 0); pipeRing(P, P.n++, p.x, p.y - p.r * .3, p.z, 1e-4, _pt); pipeRing(P, P.n++, p.x, p.y - p.r * .2, p.z, p.r * .7, _pt); P.d = new V3(0, .3, 0); P.lr = p; }
   else { P.d.lerp(_pt.set(p.x - was.x, (p.y - was.y) + .0025, p.z - was.z).multiplyScalar(60), .35); }
@@ -131,7 +132,7 @@ function updatePipe(dt) {
   { // the bag has a little weight, and drifts toward the guide when it is already close
     const [gx, gz] = ARTS[p.art].at(Math.min(.999, clamp(c.creamAmt) + .01)), d = Math.hypot(p.x - gx, p.z - gz), k = d < .42 && p.began ? ({ relaxed: .6, busy: .2 }[S.opt.diff] ?? .4) * (1 - d / .42 * .5) : 0, e = 1 - Math.exp(-15 * dt), a = c.group.rotation.y, ca = Math.cos(a), sa = Math.sin(a); if (p.gx === undefined || p.fresh && !p.down) { p.gx = p.x; p.gz = p.z; } p.gx += (lerp(p.x, gx, k) - p.gx) * e; p.gz += (lerp(p.z, gz, k) - p.gz) * e; p.x = p.gx; p.z = p.gz; p.wx = (p.x * ca + p.z * sa) * CREAM_R; p.wz = (-p.x * sa + p.z * ca) * CREAM_R; }
   if (p.down && !p.end) {
-    let da = dt * (PL.touch ? .27 : .31) / Math.sqrt(tolNow()); const goal = p.want ? 1 : null; if (S.up.spout && goal && c.creamAmt + da >= goal) da = Math.max(0, goal - c.creamAmt); G.cream[p.id] = Math.max(0, G.cream[p.id] - da);
+    let da = dt * (PL.touch ? .27 : .31) / Math.sqrt(tolNow()); const goal = p.want ? 1 : null; if (S.up.spout && goal && c.creamAmt + da >= goal) da = Math.max(0, goal - c.creamAmt); G.cream[p.id] = Math.max(0, G.cream[p.id] - da); NET.use('c_' + p.id, da);
     if (p.off) { c.spill += dt * .05; if (Math.random() < dt * 14) FX.emit('dot', _p.set(c.group.position.x + p.wx, c.group.position.y + top, c.group.position.z + p.wz), { size: .014, color: CREAMS[p.id].color, vy: -.2, g: 2, life: .4 }); if (!p.said) { p.said = true; toast('Keep it over the cup'); } }
     else if (da > 1e-5) { const n = Math.max(1, Math.ceil(da / .006)), sx = p.lx ?? p.x, sz = p.lz ?? p.z; for (let i = 1; i <= n; i++) { const f = p.fresh ? 1 : i / n; pipeAdd(c, lerp(sx, p.x, f), lerp(sz, p.z, f), da / n, p.fresh); p.fresh = false; } }
     AU.loop('cream', true, { f: 2700 - c.creamAmt * 700, q: .7, v: .07 }); if (S.up.spout && goal && c.creamAmt >= goal - 1e-4) { clickStop(); pipeUp(true); } else if (c.creamAmt >= 1.249) { toast('That is a tall one'); pipeUp(true); } else if (G.cream[p.id] <= 0) { toast('Canister is empty'); pipeUp(true); p.end = .3; }

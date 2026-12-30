@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Petal &amp; Cloud connection test</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1f5a4c;color:#22443a;font:700 18px/1.5 system-ui,sans-serif}main{background:#fff6e6;border-radius:26px;padding:28px 32px;width:min(520px,88vw);box-sizing:border-box}h1{font-size:28px;margin:0 0 8px;color:#1f5a4c}li{margin:8px 0}ul{padding:0;list-style:none}.ok:before{content:"✓ ";color:#2f9e6b}.no:before{content:"✕ ";color:#d0432f}.on:before{content:"… "}p{margin:8px 0 0}a{color:#b8452c}</style>
+</head>
+<body><main><h1>Connection test</h1><p>Checks whether this browser and network can play together.</p><ul id="l"></ul><p id="r"></p><p><a href="./">Back to the game</a></p></main>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js" integrity="sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu" crossorigin="anonymous"></script>
+<script>
+const l = document.getElementById('l'), r = document.getElementById('r'), row = t => { const e = document.createElement('li'); e.className = 'on'; e.textContent = t; l.append(e); return (ok, m) => { e.className = ok ? 'ok' : 'no'; if (m) e.textContent = m; }; };
+const wait = (f, ms) => Promise.race([new Promise(f), new Promise((_, no) => setTimeout(() => no(new Error('timed out')), ms))]);
+(async () => {
+  const a = row('Finding the matching service'); let host, code = 'petalcloud-test-' + Math.random().toString(36).slice(2, 9);
+  try { if (!window.Peer) throw new Error('could not load'); host = new Peer(code); await wait((ok, no) => { host.on('open', ok); host.on('error', no); }, 15000); a(true, 'Matching service reached'); } catch (e) { a(false, 'Matching service blocked: ' + (e.type || e.message)); r.textContent = 'Playing together will not work on this network. Try another one.'; return; }
+  const go = async (name, config) => { const b = row(name), p = new Peer(config ? { config } : undefined); try { const ms = await wait((ok, no) => { host.removeAllListeners('connection'); host.on('connection', c => c.on('data', d => c.send(d))); p.on('error', no); p.on('open', () => { const c = p.connect(code, { reliable: true, serialization: 'raw' }); let t; c.on('open', () => { t = performance.now(); c.send('hi'); }); c.on('data', () => ok(performance.now() - t)); c.on('error', no); }); }, 20000); b(true, name + ': works, ' + ms.toFixed(0) + ' ms'); return true; } catch (e) { b(false, name + ': ' + (e.type || e.message)); return false; } finally { p.destroy(); } };
+  const d = await go('Direct connection in this browser'), t = await go('Through the relay, for strict networks', { iceServers: [{ urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }], iceTransportPolicy: 'relay' });
+  r.textContent = d && t ? 'All good. Playing together should work here.' : d ? 'Should work with most friends. If a connection fails, one of you can try another network.' : 'This browser blocks direct connections. Try another browser.'; host.destroy();
+})();
+</script></body></html>
