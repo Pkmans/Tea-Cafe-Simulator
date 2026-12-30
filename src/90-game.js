@@ -3,12 +3,12 @@
    ============================================================ */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const KEY = 'petal-and-cloud-v1';
-const freshOpt = () => ({ master: .8, music: .5, sfx: .8, sens: 1, fov: 68, quality: 'high', bob: true, hints: true, toggle: false, invert: false, diff: 'standard', tips: true, track: 'auto', season: 'auto', text: 1, safe: false });
+const freshOpt = () => ({ master: .8, music: .5, sfx: .8, sens: 1, fov: 68, quality: 'auto', qv: 1, bob: true, hints: true, toggle: false, invert: false, diff: 'standard', tips: true, track: 'auto', season: 'auto', text: 1, safe: false });
 const freshSave = () => ({ v: 1, day: 1, money: 30, up: {}, theme: 'jade', themes: { jade: 1 }, recent: [], petals: {}, served: 0, perfect: 0, made: {}, bestCombo: 0, golden: false, debt: 0, tutorial: false, tips: {}, album: [], friends: {}, gifts: {}, sig: null, shop: '', hand: 'honey', nail: 'bare', print: 'petals', prints: { petals: 1 }, straw: 'coral', straws: { coral: 1 }, stick: {}, stat: {}, started: false, history: [] });
 const S = { ...freshSave(), opt: freshOpt(), rush: { best: 0, served: 0 } };
 const G = { mode: 'boot', paused: false, t: 0, cups: [], guests: [], regQ: [], tickets: [], pickup: [], held: null, sel: null, day: { n: 1, phase: 'menu', num: 0, regs: new Set(), stars: [], reviews: [] }, stats: { brews: 0, perfectBrews: 0, waste: 0 }, combo: 0, catCd: 0, power: 1, powerT: 0, mess: [], ice: 16, cream: {}, ev: null, cine: null, brewers: [] };
 const Store = {
-  load() { try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d) { const { opt, rush, ...rest } = d; Object.assign(S, freshSave(), rest); Object.assign(S.opt, opt || {}); Object.assign(S.rush, rush || {}); } } catch { /* storage unavailable: play without saving */ } },
+  load() { try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d) { const { opt, rush, ...rest } = d; Object.assign(S, freshSave(), rest); Object.assign(S.opt, opt || {}); if (opt && !opt.qv) S.opt.quality = 'auto'; Object.assign(S.rush, rush || {}); } } catch { /* storage unavailable: play without saving */ } },
   save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { this.off = true; } },
   reset() { const { opt, rush } = S; for (const k of Object.keys(S)) delete S[k]; Object.assign(S, freshSave(), { opt, rush }); syncSig(); applyStyle(); HAND.tone(); this.save(); },
 };

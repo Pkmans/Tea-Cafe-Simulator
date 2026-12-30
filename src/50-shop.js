@@ -247,7 +247,7 @@ function buildCat() {
 }
 
 function applySeason(id) {
-  const q = SEASONS[id], win = id === 'winter'; SHOP.leafBase = new THREE.Color(q.leaf[0]); SHOP.canopies.forEach((c, i) => { if (c.isInstancedMesh) { c.count = 640; for (let j = 0; j < 640; j++) c.setColorAt(j, _c.set(q.leaf[j % 3])); c.instanceColor.needsUpdate = true; c.count = win ? 0 : 640; } else c.scale.setScalar(1); c.visible = !win; }); SHOP.twigs.forEach(t => t.visible = win); SHOP.snow.visible = SHOP.drift.visible = win; SHOP.fall = q.fall;
+  const q = SEASONS[id], win = id === 'winter'; SHOP.leafBase = new THREE.Color(q.leaf[0]); SHOP.canopies.forEach((c, i) => { if (c.isInstancedMesh) { for (let j = 0; j < 640; j++) c.setColorAt(j, _c.set(q.leaf[j % 3])); c.instanceColor.needsUpdate = true; c.count = win ? 0 : G.q === 'low' ? 220 : 640; } else c.scale.setScalar(1); c.visible = !win; }); SHOP.twigs.forEach(t => t.visible = win); SHOP.snow.visible = SHOP.drift.visible = win; SHOP.fall = q.fall;
 }
 /* ---------- Lights and time of day ---------- */
 function buildLights(scene) {
