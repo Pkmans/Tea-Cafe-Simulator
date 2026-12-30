@@ -60,12 +60,12 @@ const specPrice = s => RMAP[s.r].price + (G.day.feat === s.r ? 1 : 0) + SIZES[s.
 const NAMES = ['Aiko','Ben','Carmen','Dev','Elif','Farah','Gus','Hana','Ivo','Jun','Kofi','Lena','Mateo','Nadia','Omar','Pia','Quinn','Rosa','Sami','Tess','Uma','Victor','Wren','Ximena','Yusuf','Zoe','Anya','Bao','Chloe','Diego','Emi','Felix'];
 // Regulars keep the same look and favourite drink every visit
 const REGULARS = [
-  { name: 'Auntie Lin', day: 1, fav: 'cloud', sweet: 1, look: { hair: 'bun', hairC: '#b9b4ae', skin: '#f1c9a5', top: '#a63d48', bottom: '#4a3b46', glasses: 1 }, hi: 'Hello dear, not too sweet for me.' },
-  { name: 'Theo', day: 2, fav: 'ruby', sweet: 3, look: { hair: 'messy', hairC: '#4b2e1f', skin: '#e8b48c', top: '#3d6fa5', bottom: '#39404f', phones: 1 }, hi: 'Exam week. Please make it strong.' },
-  { name: 'Mr. Abara', day: 3, fav: 'osman', sweet: 0, look: { hair: 'short', hairC: '#1f1814', skin: '#7a4a2c', top: '#e9e4da', bottom: '#2f3a4d', glasses: 1, tie: '#c24b3a' }, hi: 'Between meetings, so quick as you can.' },
-  { name: 'Juno', day: 4, fav: 'moon', sweet: 3, look: { hair: 'cap', hairC: '#7c3f8c', capC: '#ff8a6b', skin: '#c98e62', top: '#ffd15c', bottom: '#3f5b57' }, hi: 'The usual! Extra chewy day today.' },
-  { name: 'Priya', day: 5, fav: 'rose', sweet: 2, look: { hair: 'long', hairC: '#1d1412', skin: '#b87a4e', top: '#5bb3a6', bottom: '#5bb3a6' }, hi: 'Just off a night shift. I need petals.' },
-  { name: 'Mei', day: 6, fav: 'garden', sweet: 1, look: { hair: 'bob', hairC: '#23181a', skin: '#f6d3b3', top: '#f7b6c2', bottom: '#fff1e6', skirt: 1 }, hi: 'My followers voted for this one.' },
+  { name: 'Auntie Lin', day: 1, fav: 'cloud', sweet: 1, look: { hair: 'bun', hairC: '#b9b4ae', skin: '#f1c9a5', top: '#a63d48', wear: 'sweater', bottom: '#4a3b46', glasses: 1, shoe: '#6b4a35' }, hi: 'Hello dear, not too sweet for me.' },
+  { name: 'Theo', day: 2, fav: 'ruby', sweet: 3, look: { hair: 'messy', hairC: '#4b2e1f', skin: '#e8b48c', top: '#3d6fa5', wear: 'hoodie', bottom: '#39404f', phones: 1 }, hi: 'Exam week. Please make it strong.' },
+  { name: 'Mr. Abara', day: 3, fav: 'osman', sweet: 0, look: { hair: 'short', hairC: '#1f1814', skin: '#7a4a2c', top: '#e9e4da', wear: 'shirt', shoe: '#39302c', bottom: '#2f3a4d', glasses: 1, tie: '#c24b3a' }, hi: 'Between meetings, so quick as you can.' },
+  { name: 'Juno', day: 4, fav: 'moon', sweet: 3, look: { hair: 'cap', hairC: '#7c3f8c', capC: '#ff8a6b', skin: '#c98e62', top: '#5f8f86', under: '#ffd15c', wear: 'overalls', bottom: '#3f5b57', shoe: '#e87864' }, hi: 'The usual! Extra chewy day today.' },
+  { name: 'Priya', day: 5, fav: 'rose', sweet: 2, look: { hair: 'long', hairC: '#1d1412', skin: '#b87a4e', top: '#5bb3a6', wear: 'shirt', sleeve: false, bottom: '#4a9c90' }, hi: 'Just off a night shift. I need petals.' },
+  { name: 'Mei', day: 6, fav: 'garden', sweet: 1, look: { hair: 'bob', hairC: '#23181a', skin: '#f6d3b3', top: '#fff1e6', under: '#f7b6c2', wear: 'jacket', bottom: '#f7b6c2', skirt: 1 }, hi: 'My followers voted for this one.' },
 ];
 const ASK = [
   o => `Hi! Can I get a ${o.size} ${o.name}, ${o.sweet}, ${o.ice}${o.extra}?`,
@@ -88,13 +88,13 @@ const DAYS = {
   7:  { title: 'Weekend rush',       note: 'Two big waves today: lunch, and late afternoon. Keep pots full.', n: 15, ev: 'rush', goal: { serve: 12, earn: 125, stars: 4 } },
   8:  { title: 'Smoke and cream',    note: 'Hojicha takes longest to brew. Start it early.', n: 13, goal: { serve: 11, earn: 130, stars: 4.2 } },
   9:  { title: 'The critic',         note: 'A tea critic visits today in a dark hat. One great cup is worth a lot.', n: 14, ev: 'critic', goal: { serve: 12, earn: 135, stars: 4.2 } },
-  10: { title: 'After dark',         note: 'Midnight Sesame joins the menu. The full board is open.', n: 14, goal: { serve: 12, earn: 145, stars: 4.3 } },
-  11: { title: 'Storm warning',      note: 'Heavy rain, and everyone wants something warm-ish.', n: 15, ev: 'rain', goal: { serve: 13, earn: 150, stars: 4.3 } },
-  12: { title: 'Lantern festival',   note: 'The whole street is out tonight. Keep the shop at 4 stars to earn the Golden Leaf.', n: 17, ev: 'festival', goal: { serve: 14, earn: 165, stars: 4.4 } },
+  10: { title: 'After dark',         note: 'Midnight Sesame joins the menu. The full board is open.', n: 14, goal: { serve: 11, earn: 130, stars: 4.2 } },
+  11: { title: 'Storm warning',      note: 'Heavy rain, and everyone wants something warm-ish.', n: 15, ev: 'rain', goal: { serve: 11, earn: 135, stars: 4.2 } },
+  12: { title: 'Lantern festival',   note: 'The whole street is out tonight. Keep the shop at 4 stars to earn the Golden Leaf.', n: 17, ev: 'festival', goal: { serve: 12, earn: 150, stars: 4.2 } },
 };
 const LAST_DAY = 12;
 function dayCfg(n) {
-  const base = DAYS[n] || { title: ['Busy street', 'Sunny spell', 'Neighbourhood favourite', 'Full house'][n % 4], note: 'The Golden Leaf hangs on the wall. Keep it shining.', n: Math.min(21, 16 + Math.floor((n - 12) / 2)), ev: [null, 'rain', 'rush', 'critic', null, 'festival'][n % 6], goal: { serve: Math.min(18, 13 + Math.floor((n - 12) / 2)), earn: 170 + (n - 12) * 4, stars: 4.4 } };
+  const base = DAYS[n] || { title: ['Busy street', 'Sunny spell', 'Neighbourhood favourite', 'Full house'][n % 4], note: 'The Golden Leaf hangs on the wall. Keep it shining.', n: Math.min(21, 16 + Math.floor((n - 12) / 2)), ev: [null, 'rain', 'rush', 'critic', null, 'festival'][n % 6], goal: { serve: Math.min(17, 11 + Math.floor((n - 12) / 2)), earn: 145 + (n - 12) * 4, stars: 4.3 } };
   return { ...base, day: n, rent: Math.round(8 + n * 3.5), length: n === 1 ? 230 : 270 };
 }
 
@@ -109,6 +109,7 @@ const UPGRADES = [
   { id: 'kiosk2', name: 'Second kiosk',     price: 80,  tab: 'gear', icon: 'kiosk', desc: 'More guests order at a screen, so shorter lines.' },
   { id: 'snacks', name: 'Waiting snacks',   price: 65,  tab: 'gear', icon: 'heart', desc: 'Guests wait 25% longer before losing patience.' },
   { id: 'bins',   name: 'Deep bins',        price: 50,  tab: 'gear', icon: 'ice',   desc: 'Ice and cream last twice as long before a refill.' },
+  { id: 'helper', name: 'Hire Mei',         price: 160, tab: 'gear', icon: 'heart', desc: 'She takes orders at the register. Her wage is $9 a day.' },
   { id: 'cat',    name: 'Mochi the shop cat', price: 75, tab: 'decor', charm: 2, icon: 'cat',   desc: 'Pet him to calm the whole room. Bigger tips.' },
   { id: 'lanterns', name: 'Lantern garden', price: 40,  tab: 'decor', charm: 1, icon: 'lantern', desc: 'Paper lanterns over the seating. Bigger tips.' },
   { id: 'plants', name: 'Jasmine baskets',  price: 40,  tab: 'decor', charm: 1, icon: 'leaf',  desc: 'Hanging baskets in the windows. Bigger tips.' },

@@ -17,6 +17,8 @@ const cleanName = s => s.replace(/[^\p{L}\p{N} '’!-]/gu, '').replace(/\s+/g, '
 /* Cup prints and straws sold in the Style tab */
 const PRINTS = { petals: ['Petals', 0], clouds: ['Clouds', 25], stripes: ['Awning stripe', 25], paws: ['Mochi paws', 30], stars: ['Night stars', 30] };
 const STRAWS = { coral: ['Coral', '#ff8a6b', 0], mint: ['Mint', '#6fc3a8', 10], lemon: ['Lemon', '#ffd15c', 10], lilac: ['Lilac', '#b79be0', 10] };
+const HANDS = { porcelain: ['Porcelain', '#f8d9c2'], honey: ['Honey', '#efc19a'], amber: ['Amber', '#d79c6c'], chestnut: ['Chestnut', '#a8703f'], umber: ['Umber', '#7a4a2c'], ebony: ['Ebony', '#54331f'] };
+const NAILS = { bare: ['Bare', null], coral: ['Coral', '#ff7a5c'], jade: ['Jade', '#4f9c86'], lilac: ['Lilac', '#b79be0'], gold: ['Gold', '#f2bf4a'] };
 const shopName = () => S.shop || SHOP_NAME;
 function applyStyle() { cupPrint(); cupPrint.t.redraw(drawPrint); Cup.strawMat?.color.set((STRAWS[S.straw] || STRAWS.coral)[1]); SHOP.decalTex?.redraw(); if (G.booted) { RECIPES.forEach(r => thumbFor(r)); drawMenus(); } }
 /* Regulars: lines by friendship level, and the gift they bring at 3 hearts */
@@ -29,3 +31,14 @@ const FRIENDS = {
   'Mei': { gift: 'Framed photo', note: 'Her most liked post ever. It is your cup.', lines: ['Back for more content. And tea.', 'Your cup got ten thousand likes.', 'No camera today. Just me and the tea.'] },
 };
 const FR_KEYS = Object.keys(FRIENDS), hearts = n => Math.min(5, S.friends?.[n] || 0);
+/* Seasons: the career opens in spring, then the street changes every week */
+const SEASONS = {
+  spring: { name: 'Spring', leaf: ['#ffc9bf', '#ffb3a6', '#fff0ea'], fall: ['#ffd3cc', '#ffc2b8', '#ffffff'], drink: { id: 'petalrain', name: 'Petal Rain', zh: '花雨茉莉', price: 7.5, tea: 'jasmine', teaAmt: .50, milk: 'fresh', milkAmt: .30, syrup: 'cane', cream: 'cloud', top: 'rose', bg: '#ffd3cc', desc: 'Jasmine milk tea under cream and rose, only while the trees bloom.' } },
+  summer: { name: 'Summer', leaf: ['#7dbb6c', '#5fa35c', '#a5d07f'], fall: ['#8fc77a'], drink: { id: 'sunfloat', name: 'Sun Float', zh: '夏日浮光', price: 6.75, tea: 'oolong', teaAmt: .84, milk: null, milkAmt: 0, syrup: 'cane', cream: 'cloud', top: 'osmanthus', bg: '#ffe08a', desc: 'Clear iced oolong with a cloud floating on top. No milk.' } },
+  autumn: { name: 'Autumn', leaf: ['#f0a043', '#e07a35', '#f7c565'], fall: ['#f0a043', '#d9622e', '#f7c565'], drink: { id: 'maple', name: 'Falling Leaf', zh: '落葉焙茶', price: 7.75, tea: 'black', teaAmt: .50, milk: 'fresh', milkAmt: .30, syrup: 'brown', cream: 'cloud', top: 'pecan', bg: '#f2c08a', desc: 'Black milk tea, brown sugar, cream and toasted pecans.' } },
+  winter: { name: 'Winter', leaf: ['#ffffff', '#eaf3f8', '#ffffff'], fall: ['#ffffff'], drink: { id: 'snowlamp', name: 'Snow Lamp', zh: '雪夜暖燈', price: 7.75, tea: 'black', teaAmt: .42, milk: 'fresh', milkAmt: .38, syrup: 'brown', addin: 'pearls', cream: 'cloud', top: null, bg: '#cfe3ee', desc: 'Milky black tea, warm pearls and a snowdrift of cream.' } },
+};
+const SEASON_IDS = Object.keys(SEASONS), seasonNow = () => S.opt.season !== 'auto' && SEASONS[S.opt.season] ? S.opt.season : (G.day.n || 1) <= 12 ? 'spring' : SEASON_IDS[(1 + Math.floor((G.day.n - 13) / 7)) % 4];
+function syncSeason() {
+  const id = seasonNow(), q = SEASONS[id]; if (G.season === id) return; G.season = id; const i = RECIPES.findIndex(r => r.season); if (i >= 0) RECIPES.splice(i, 1); const r = { addin: null, ...q.drink, season: id, day: 6 }; RECIPES.push(r); thumbFor(r); applySeason(id);
+}

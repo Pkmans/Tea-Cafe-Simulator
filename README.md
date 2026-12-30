@@ -27,6 +27,8 @@ Touch and game controllers also work.
 - 10 drinks, plus a signature drink you design yourself
 - Register, kiosk and delivery orders, including orders for two
 - Upgrades, decor, shop name, cup prints, regulars with gifts, stickers and drink photos
+- Weekly seasons after day 12, each with its own street and drink
+- A helper to hire for the register, and a small wish every day
 - Surprise events: school rush, golden hour, power cut, health inspector
 
 Progress is saved in the browser at the end of each day.
@@ -44,12 +46,14 @@ The scripts are joined in filename order and share one scope, so there are no im
 | File | Holds |
 | --- | --- |
 | `00-data.js` | Teas, recipes, prices, days, upgrades, themes, difficulty |
-| `05-extra.js` | Signature drink, cup styles, friendships |
+| `05-extra.js` | Signature drink, cup styles, friendships, seasons, hand styles |
 | `10-gfx.js`, `20-audio.js` | Materials, mesh kit, particles, sound and music |
+| `12-sculpt.js`, `14-parts.js` | Smooth sculpted shapes, the player's hand, machine parts, plants |
 | `30-cup.js` | The drink model and how it is scored |
 | `40-people.js`, `50-shop.js` | Guests' looks, the room, the street, lighting |
 | `60-stations.js` | Everything behind the bar you can use |
 | `70-guests.js`, `75-events.js` | Guest behaviour, tickets, cleaning, events |
+| `77-helper.js` | Mei at the register, daily wishes |
 | `80-player.js`, `85-pad.js` | Movement, input, hands, controller |
 | `90-game.js` | Game state, day flow, close-up modes, saving |
 | `92-coach.js`, `93-scrapbook.js`, `95-ui.js` | Tips, scrapbook, menus and HUD |

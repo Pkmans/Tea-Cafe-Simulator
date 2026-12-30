@@ -17,12 +17,15 @@ const STICKERS = [
   ['spark', 'Lights on', 'Fix a power cut in 10 seconds', 'clock', '#ffd98a', () => st('spark') >= 1],
   ['cat', 'Lap warmer', 'Pet Mochi 10 times', 'cat', '#ffcfa3', () => st('pets') >= 10],
   ['sig', 'Mad scientist', 'Sell 10 of your signature drink', 'drop', '#d9c4ec', () => (S.made.sig || 0) >= 10],
-  ['menu', 'Whole board', 'Make every drink on the menu', 'book', '#cfe0a4', () => RECIPES.filter(r => !r.sig).every(r => S.made[r.id])],
+  ['menu', 'Whole board', 'Make every drink on the menu', 'book', '#cfe0a4', () => RECIPES.filter(r => !r.sig && !r.season).every(r => S.made[r.id])],
   ['friend', 'One of the family', 'Receive a gift from a regular', 'heart', '#ff9f84', () => Object.keys(S.gifts).length >= 1],
   ['friends', 'Everyone knows you', 'Receive all six gifts', 'heart', '#ffd15c', () => Object.keys(S.gifts).length >= 6],
   ['petal', 'In full bloom', 'Earn all three petals on 6 days', 'star', '#f8b8c0', () => Object.values(S.petals).filter(p => p >= 3).length >= 6],
   ['critic', 'Tough crowd', 'Get five stars from the critic', 'q', '#cbbfe0', () => st('critic') >= 1],
   ['rush', 'Rush hour hero', 'Score 1500 in Rush hour', 'clock', '#ffb59b', () => S.rush.best >= 1500],
+  ['wish', 'Wish granted', 'Complete 5 daily wishes', 'star', '#a9cdb8', () => st('wish') >= 5],
+  ['four', 'All four seasons', 'Sell every seasonal drink', 'leaf', '#ffd98a', () => SEASON_IDS.every(s => S.made[SEASONS[s].drink.id])],
+  ['mei', 'Good boss', 'Hire Mei for the register', 'heart', '#bcd3ea', () => S.up.helper],
   ['gold', 'Golden Leaf', 'Win the festival award', 'leaf', '#ffcf5c', () => S.golden],
 ];
 function checkStickers() { S.stick ||= {}; for (const [id, name, , ic, bg, ok] of STICKERS) if (!S.stick[id] && ok()) { S.stick[id] = 1; const now = performance.now(), at = Math.max(now, checkStickers.free || 0); checkStickers.free = at + 3600; setTimeout(() => { const e = document.createElement('div'); e.className = 'newst' + (['play', 'pos', 'top', 'shake'].includes(G.mode) && !PL.touch ? '' : ' hi'); e.innerHTML = `<i style="background:${bg}">${icon(ic)}</i><span>New sticker<b>${name}</b></span>`; document.body.append(e); AU.ready(); setTimeout(() => e.classList.add('out'), 3400); setTimeout(() => e.remove(), 3900); }, at - now); } }

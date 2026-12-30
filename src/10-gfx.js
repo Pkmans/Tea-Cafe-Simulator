@@ -50,15 +50,20 @@ function setTheme(id) {
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new V3(), _s = new V3(), _c = new THREE.Color();
 /* Kit gathers primitives, then merges them into one mesh per material. */
+// a gently folded leaf or petal: length, width, bend
+function leafGeo(L, W, bend = .3, pts = 5) {
+  const pos = [], idx = []; for (let i = 0; i <= pts; i++) { const t = i / pts, w = Math.sin(Math.pow(t, .8) * Math.PI) * W, z = -L / 2 + L * t, y = -bend * L * Math.pow(t - .35, 2) * 1.6; pos.push(-w, y + w * .35, z, 0, y, z, w, y + w * .35, z); if (i < pts) { const a = i * 3; idx.push(a, a + 3, a + 1, a + 1, a + 3, a + 4, a + 1, a + 4, a + 2, a + 2, a + 4, a + 5); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
 class Kit {
   constructor() { this.parts = new Map(); }
   add(geo, mat, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) {
     const g = geo.index ? geo.toNonIndexed() : geo.clone();
-    for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') g.deleteAttribute(k);
+    const vc = geo.userData.vc ? g.attributes.color : null; for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') g.deleteAttribute(k);
     g.morphAttributes = {}; g.clearGroups();
     g.applyMatrix4(_m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(sx, sy, sz)));
     const n = g.attributes.position.count, col = new Float32Array(n * 3); _c.set(color);
-    for (let i = 0; i < n; i++) { col[i * 3] = _c.r; col[i * 3 + 1] = _c.g; col[i * 3 + 2] = _c.b; }
+    for (let i = 0; i < n; i++) { col[i * 3] = _c.r * (vc ? vc.getX(i) : 1); col[i * 3 + 1] = _c.g * (vc ? vc.getY(i) : 1); col[i * 3 + 2] = _c.b * (vc ? vc.getZ(i) : 1); }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const m = typeof mat === 'string' ? MAT[mat] : mat; if (m.userData.planar) planarUV(g, m.userData.planar);
     if (!this.parts.has(m)) this.parts.set(m, []);
