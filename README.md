@@ -72,6 +72,7 @@ The scripts are joined in filename order and share one scope, so there are no im
 | `80-player.js`, `85-pad.js` | Movement, input, hands, controller |
 | `90-game.js` | Game state, day flow, close-up modes, saving |
 | `92-coach.js`, `93-scrapbook.js`, `95-ui.js` | Tips, scrapbook, menus and HUD |
+| `34-hands.js` | Hands-on stations: taps, bottles, pumps, scoops, the lid lever |
 | `96-coop.js` | Two-player co-op over a direct browser connection |
 | `99-main.js` | Renderer, main loop, start-up |
 

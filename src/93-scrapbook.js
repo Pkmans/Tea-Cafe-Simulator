@@ -29,6 +29,7 @@ const STICKERS = [
   ['art', 'Cream artist', 'Pipe 10 flawless shapes', 'cream', '#fff0cf', () => st('art') >= 10],
   ['groove', 'In the pocket', 'Shake 8 perfect grooves', 'shake', '#bcd3ea', () => st('grooves') >= 8],
   ['water', 'Whispering kettle', 'Hit the right temperature 15 times', 'drop', '#a9cdb8', () => st('water') >= 15],
+  ['fine', 'Steady hands', 'Land 40 spot-on pours, blooms and pops', 'drop', '#ffd98a', () => st('fine') >= 40],
   ['usual', 'You remembered', 'Get 6 usuals right from memory', 'heart', '#ffcfa3', () => st('usual') >= 6],
   ['story', 'Good listener', "Finish one regular's story", 'talk', '#f8b8c0', () => st('stories') >= 1],
   ['stories', 'Part of the street', 'Finish all six stories', 'talk', '#ffd15c', () => st('stories') >= 6],

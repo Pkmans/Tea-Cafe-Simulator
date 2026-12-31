@@ -76,7 +76,7 @@ const AU = {
   },
   /* room tone: street, rain, and quiet chatter from whoever is waiting */
   ambience(dt) {
-    if (!this.ctx) return; const live = ['play', 'pos', 'top', 'shake', 'menu'].includes(G.mode) && !G.paused, rain = SHOP.rain?.visible, near = clamp((3 - PL.z) / 9);
+    if (!this.ctx) return; const live = ['play', 'pos', 'top', 'shake', 'pipe', 'work', 'menu'].includes(G.mode) && !G.paused, rain = SHOP.rain?.visible, near = clamp((3 - PL.z) / 9);
     this.loop('street', live, { f: 260, q: .4, v: .035 + near * .03, type: 'lowpass' }); this.loop('rain', live && rain, { f: 2600, q: .3, v: .05 + near * .05, type: 'bandpass' }); if (!live) return;
     this.chat = (this.chat ?? 2) - dt; if (this.chat < 0) { const w = G.guests.filter(g => ['wait', 'queue', 'sit'].includes(g.state)); this.chat = rand(1.6, 5) / Math.max(1, w.length * .5); if (w.length > 1) { const g = pick(w); let out = this.sfx; if (this.ctx.createStereoPanner) { const p = this.ctx.createStereoPanner(), dx = g.p.group.position.x - PL.x, dz = g.p.group.position.z - PL.z; p.pan.value = clamp((dx * Math.cos(PL.yaw) - dz * Math.sin(PL.yaw)) / 5, -1, 1); p.connect(this.sfx); out = p; setTimeout(() => p.disconnect(), 2500); } this.talk(g.voice, 3 + Math.floor(rand(5)), .3, out); if (g.state === 'sit' || g.state === 'wait') g.p.talkT = .7; } }
   },

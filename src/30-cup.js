@@ -146,15 +146,17 @@ class Cup {
     if (im.count >= 70) return; const o = Cup._o ||= new THREE.Object3D(), s = TOPSIZE[kind]; o.position.set(x, this.topPos(x, z) + s * .4, z); o.rotation.set(rand(-.6, .6), rand(TAU), rand(-.6, .6)); o.scale.setScalar(s * rand(.75, 1.2)); o.updateMatrix(); im.setMatrixAt(im.count++, o.matrix); im.instanceMatrix.needsUpdate = true; this.tl.push([kind, Math.round(x * 1e5), Math.round(z * 1e5)]); this.tops[kind] = (this.tops[kind] || 0) + 1;
   }
   update(dt) { for (const m of this.topG.children) if (m.userData.falling) { m.userData.v -= 1.6 * dt; m.position.y += m.userData.v * dt; if (m.position.y <= m.userData.y) { m.position.y = m.userData.y; m.userData.falling = false; AU.tok(); } } if (this.dirty) { this.dirty = false; this.refresh(); } }
-  addLid() {
-    this.lid = true; const r = this.d.r1, dome = !!this.cream, g = this.lidM = new THREE.Group();
+  makeLid() {
+    const r = this.d.r1, dome = !!this.cream, g = this.lidM = new THREE.Group();
     const pts = dome ? [[r + .005, -.004], [r + .006, .004], [r + .001, .007], [r + .002, .03], [r * .93, .055], [r * .72, .074], [r * .4, .084], [.012, .086]] : [[r + .005, -.004], [r + .006, .005], [r - .002, .008], [r - .004, .003], [.008, .004]];
     const m = new THREE.Mesh(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), 32), lidMat); m.renderOrder = 8; g.add(m);
     const rim = new THREE.Mesh(new THREE.TorusGeometry(r + .003, .0032, 8, 36), Cup.rimMat ||= new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .3 })); rim.rotation.x = Math.PI / 2; g.add(rim);
     if (dome) { const t = new THREE.Mesh(Cup.ringGeo ||= new THREE.TorusGeometry(.012, .0022, 6, 20), Cup.rimMat); t.rotation.x = Math.PI / 2; t.position.y = .086; g.add(t); }
-    const straw = new THREE.Mesh(Cup.strawGeo ||= new THREE.CylinderGeometry(.0055, .0055, .2, 12), Cup.strawMat ||= new THREE.MeshStandardMaterial({ color: (STRAWS[S.straw] || STRAWS.coral)[1], roughness: .4 })); straw.position.set(dome ? 0 : .012, dome ? .072 : .02, 0); straw.rotation.z = -.1; g.add(straw);
-    g.position.y = this.d.h + .002; this.group.add(g);
+    const straw = new THREE.Mesh(Cup.strawGeo ||= new THREE.CylinderGeometry(.0055, .0055, .2, 12), Cup.strawMat ||= new THREE.MeshStandardMaterial({ color: (STRAWS[S.straw] || STRAWS.coral)[1], roughness: .4 })); this.strawM = straw; this.strawY = dome ? .072 : .02; straw.position.set(0, this.strawY, 0); straw.rotation.z = -.1; g.add(straw); g.userData.h = dome ? .086 : .008;
+    this.group.add(g);
   }
+  addLid() { this.lid = true; if (!this.lidM) this.makeLid(); this.lidM.position.y = this.d.h + .002; }
+  dropLid() { if (this.lid || !this.lidM) return; this.group.remove(this.lidM); this.lidM = this.strawM = null; }
   sticker(num) {
     const t = canvasTex(256, 160, (g, w, h) => { g.fillStyle = '#fffdf6'; rr(g, 2, 2, w - 4, h - 4, 18); g.fill(); g.fillStyle = '#ff7f60'; g.fillRect(2, 24, w - 4, 10); g.fillStyle = '#1f3d35'; g.font = `400 92px ${FONT_D}`; g.textAlign = 'center'; g.fillText('#' + num, w / 2, 126); });
     if (this.st) { this.st.material.map.dispose(); this.st.material.map = t; return; }

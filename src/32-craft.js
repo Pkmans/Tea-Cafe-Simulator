@@ -1,41 +1,15 @@
 /* ============================================================
    CRAFT — the hands-on parts of a drink:
-   water temperature, the shaking groove, and cream piped by hand
+   brewing, the shaking groove, and cream piped by hand
    ============================================================ */
-const INPLAY = ['play', 'pos', 'top', 'shake', 'pipe', 'kettle', 'talk'];
+const INPLAY = ['play', 'pos', 'top', 'shake', 'pipe', 'work', 'talk'];
 const craftOn = () => S.opt.craft !== 'simple';
-const easeT = () => NET.on ? .85 : ['pipe', 'shake', 'kettle', 'top'].includes(G.mode) ? .4 : G.mode === 'pos' ? .5 : 1; // the shop waits a little while your hands are busy
+const easeT = () => NET.on ? .85 : ['pipe', 'shake', 'work', 'top'].includes(G.mode) ? .4 : G.mode === 'pos' ? .5 : 1; // the shop waits a little while your hands are busy
 const tolNow = () => DIFF[S.opt.diff].tol;
 
-/* ---------- Water: heat the kettle, let go at the right temperature ---------- */
+/* ---------- Water: each tea likes its own temperature ---------- */
 const WATER = { jasmine: [80, 'Green tea scalds easily'], oolong: [89, 'Hot, not boiling'], black: [96, 'Black tea loves near boiling'], hojicha: [92, 'Roasted leaves like it hot'] };
-let kettleM;
-function buildKettle() {
-  const k = new Kit(); k.lat('gloss', '#2c6f5e', spl([[0, 0], [.085, 0], [.098, .02], [.09, .07], [.06, .115], [.05, .125]], 26).concat([[0, .125]]), 0, 0, 0, 38); k.lat('metal', '#e3b053', [[0, 0], [.054, 0], [.05, .012], [0, .016]], 0, .124, 0, 30); k.sph('satin', '#3b2b26', .015, 0, .15, 0, 1, 1, 1, 14);
-  k.add(tube([[-.08, .03, 0], [-.13, .05, 0], [-.14, .1, 0], [-.155, .145, 0], [-.185, .155, 0]], .0095, 26, 12), 'metal', '#e3b053'); k.add(tube([[.05, .12, 0], [.1, .165, 0], [.15, .14, 0], [.145, .07, 0]], .0115, 22, 12), 'satin', '#3b2b26'); kettleM = k.build(); G.scene.add(kettleM); kettleM.visible = false;
-}
-function startKettle(b, kind) {
-  if (!kettleM) buildKettle(); G.mode = 'kettle'; G.kt = { b, kind, v: 24, vel: 0, down: false, done: 0 }; b.st.outl.forEach(m => m.visible = false);
-  G.cine = { p: new V3(b.x + .16, CT + .92, 1.72), l: new V3(b.x + .1, CT + .8, 2.6), w: 1 }; UI.kettle(true);
-}
-function kettleDown() { const k = G.kt; if (!k || k.done) return; if (S.opt.toggle && k.down) return kettleUp(true); k.down = true; }
-function kettleUp(force) {
-  const k = G.kt; if (!k || k.done || !k.down || (S.opt.toggle && !force)) return; k.down = false; if (k.v < 55) return; // a slip of the finger, keep heating
-  const e = k.v - WATER[k.kind][0], a = Math.abs(e) / tolNow(); k.q = a <= 3.5 ? 1 : a <= 8 ? .95 : .86; k.note = k.q === 1 ? '' : e > 0 ? 'Water was too hot' : 'Water was too cool'; k.done = 1.05;
-  UI.kettleEnd(k.q === 1 ? `${Math.round(k.v)}°, spot on` : `${Math.round(k.v)}°, ${e > 0 ? 'a bit hot' : 'a bit cool'}`, k.q); if (k.q === 1) { AU.ready(); bump('water'); } else AU.tone(330, .2, { v: .1, type: 'triangle', to: 260 }); AU.loop('kettle', false); AU.hiss(1, { v: .16, f: 900, to: 1700 });
-}
-function beginBrew(b, kind, k) { b.kind = kind; b.state = 'brew'; b.t = 0; b.amt = 0; b.dinged = b.warned = false; b.str = 'mid'; b.wq = k ? k.q : 1; b.wnote = k ? k.note : ''; b.win = BREW_WINDOW * (k?.q === 1 ? 1.3 : 1); dropHeld(); AU.scoop(); G.stats.brews++; }
-function updateKettle(dt) {
-  const k = G.kt; if (!k) return; const x = k.b.x + .235, y = CT + .775;
-  if (k.done) { k.done -= dt; const f = smooth(clamp((1.05 - k.done) / .3)); kettleM.rotation.z = f * .62; if (k.done < .75 && k.done > .12) FX.emit('dot', _p.set(k.b.x + .02, CT + .8, 2.67), { size: .02, color: '#dff3f2', vy: -.5, g: 1.4, life: .16 }); if (Math.random() < dt * 24) FX.emit('puff', _p.set(k.b.x + rand(-.07, .07), CT + .86, 2.64), { size: .09, grow: .15, a: .3, vy: .28, life: 1.1 }); if (k.done <= 0) { beginBrew(k.b, k.kind, k); endKettle(); return; } }
-  else {
-    if (k.down) { k.vel = Math.min(62, k.vel + dt * 105); k.v += k.vel * dt / Math.sqrt(tolNow()); AU.loop('kettle', true, { f: 500 + k.v * 26, q: 1.4, v: .03 + k.v * .0006 }); if (Math.random() < dt * k.v * .35) FX.emit('puff', _p.set(x - .18, y + .17, 2.67), { size: .05, grow: .12, a: .3, vy: .3, life: .8 }); }
-    else { k.vel = 0; k.v = Math.max(24, k.v - dt * (k.v > 55 ? 3 : 14)); AU.loop('kettle', false); }
-    if (k.v >= 103) { k.v = 103; k.down = true; kettleUp(true); }
-  }
-  kettleM.visible = true; kettleM.position.set(x, y + Math.sin(G.t * 40) * (k.down ? .0016 : 0), 2.67); if (!k.done) kettleM.rotation.z = damp(kettleM.rotation.z, 0, 10, dt); UI.kettleDraw();
-}
-function endKettle() { G.kt = null; if (kettleM) kettleM.visible = false; AU.loop('kettle', false); if (G.mode === 'kettle') { G.mode = 'play'; G.cine = null; } UI.kettle(false); G.lock = .15; UI.dirty = true; }
+function beginBrew(b, kind, k) { b.kind = kind; b.state = 'brew'; b.t = 0; b.amt = 0; b.dinged = b.warned = false; b.str = 'mid'; b.wq = k ? k.q : 1; b.wnote = k ? k.note : ''; b.bloom = k?.bloom ? 1 : 0; b.win = BREW_WINDOW * (k?.q === 1 ? 1.3 : 1); dropHeld(); AU.scoop(); G.stats.brews++; }
 const STRENGTH = { light: 'Light', mid: 'Balanced', strong: 'Strong' };
 const strengthAt = b => { const f = (b.t - TEAS[b.kind].brew) / b.win; return f < .34 ? 'light' : f < .67 ? 'mid' : 'strong'; };
 
@@ -153,6 +127,6 @@ function endPipe() {
 function praise(c, v) { c.pretty = v; if (v > .72 && !c.praised) { c.praised = true; bump('pretty'); toast('Beautiful finish, tip bonus', 'good'); AU.good(); FX.burst('star', c.group.position.clone().add(new V3(0, .22, 0)), 9, { size: .045, speed: .35, color: ['#ffe08a', '#ffb0b8', '#ffffff'] }); } }
 
 /* one set of verbs for mouse, keys, touch and controller */
-function handDown() { ({ top: topDown, pipe: pipeDown, kettle: kettleDown, shake: shakeBeat, talk: () => Story.next() })[G.mode]?.(); }
-function handUp() { topUp(); pipeUp(); kettleUp(); }
-function stepBack() { ({ pos: endPOS, top: endTop, pipe: endPipe })[G.mode]?.(); }
+function handDown() { ({ top: topDown, pipe: pipeDown, work: workDown, shake: shakeBeat, talk: () => Story.next() })[G.mode]?.(); }
+function handUp() { topUp(); pipeUp(); workUp(); }
+function stepBack() { ({ pos: endPOS, top: endTop, pipe: endPipe, work: backWork })[G.mode]?.(); }

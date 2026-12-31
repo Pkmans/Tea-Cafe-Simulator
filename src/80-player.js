@@ -2,7 +2,7 @@
    PLAYER — movement, looking, hands, using things
    Works with pointer lock, plain mouse dragging, or touch
    ============================================================ */
-const PL = { x: 2.6, z: 1.35, yaw: 0, pitch: -.12, vx: 0, vz: 0, bob: 0, keys: {}, joy: { x: 0, y: 0 }, locked: false, touch: false, mx: .5, my: .5, cine: null, cw: 0, hover: null, stepT: 0, goX: null };
+const PL = { x: 2.6, z: 1.35, yaw: 0, pitch: -.12, vx: 0, vz: 0, bob: 0, keys: {}, ax: 0, ay: 0, btn: false, key: false, joy: { x: 0, y: 0 }, locked: false, touch: false, mx: .5, my: .5, cine: null, cw: 0, hover: null, stepT: 0, goX: null };
 const EYE = 1.62, _ray = new THREE.Raycaster(), _nd = new THREE.Vector2();
 const WALLS = [[-4.25, 4.7, -.42, .42], [-6, 6, 2.28, 3.1], [4.62, 6, -.3, 3.1], ...[[-4.55, -6.7], [-2.6, -6.55], [-4.4, -4.3], [-2.3, -4.35]].map(([x, z]) => [x - .45, x + .45, z - .45, z + .45]), [5.2, 6, -4.9, -2.6], [-6, -5.1, -6.8, -5.9]];
 const HAND = {
@@ -25,7 +25,7 @@ const HAND = {
   },
   anchor(out) { return out.set(0, -.085, 0).applyMatrix4(this.g.matrixWorld); },
   update(dt) {
-    const cup = heldCup(), away = cup && (cup.blend > .15), on = G.held && !away && G.mode !== 'pos' ? 1 : 0; this.w = damp(this.w, on, 14, dt); const lf = G.held?.type === 'leaves' || (!G.held && this.last === 'leaves'); if (G.held) this.last = G.held.type; this.poses.hold.visible = lf; this.poses.grip.visible = !lf; this.pinch(dt); const b = S.opt.bob ? Math.sin(PL.bob) * .008 : 0, asp = innerWidth / innerHeight;
+    const cup = heldCup(), away = cup && (cup.blend > .15), on = G.held && !away && G.mode !== 'pos' && !(G.wk && !cup) ? 1 : 0; this.w = damp(this.w, on, 14, dt); const lf = G.held?.type === 'leaves' || (!G.held && this.last === 'leaves'); if (G.held) this.last = G.held.type; this.poses.hold.visible = lf; this.poses.grip.visible = !lf; this.pinch(dt); const b = S.opt.bob ? Math.sin(PL.bob) * .008 : 0, asp = innerWidth / innerHeight;
     this.g.position.set(Math.min(.25, .13 + asp * .07) + (S.opt.bob ? Math.cos(PL.bob * .5) * .006 : 0), -.215 - (1 - this.w) * .35 + b, -.5); this.g.rotation.set(.06, .1, 0); this.g.visible = this.w > .02; this.g.updateWorldMatrix(true, false);
   },
 };
@@ -63,7 +63,7 @@ function endPour() { if (!G.pour) return; G.pour = null; streamM.visible = false
 const release = () => { if (!S.opt.toggle) endPour(); };
 function updatePour(dt) {
   const c = heldCup(); markM.visible = false; streamM.visible = false; if (!G.pour) { if (c && PL.hover?.mark && c.blend < .5) return; return; }
-  if (!c) return endPour(); const st = G.pour.st; G.pour.t += dt; const m = st.mark?.(c); if (m !== null && m !== undefined && m > 0 && m < 1.05) { const y = .004 + m * c.d.h * .9, r = c.radius(y) + .004; markM.visible = true; markM.position.copy(c.group.position); markM.position.y += y; markM.scale.set(r, r, r * 1.2); markM.material.color.set(Math.abs(c.fill - m) < .05 ? (S.opt.safe ? '#3d8bff' : '#48e08a') : '#ff6a45'); }
+  if (!c) return endPour(); const st = G.pour.st; G.pour.t += dt; const m = st.mark?.(c); showMark(c, m);
   if (c.blend < .97) return; if (st.hold(dt) === false) endPour();
 }
 
@@ -81,14 +81,14 @@ function updatePlayer(dt) {
   let cine = G.cine; const cup = heldCup(); if (!cine && G.pour) { const s = G.pour.st.slot, sg = s.z > 1.2 ? -1 : 1; cine = (PL.pc ||= { p: new V3(), l: new V3() }); cine.p.set(lerp(s.x, PL.x, .28), s.y + .3, s.z + sg * .53); cine.l.set(s.x, s.y + .12, s.z); cine.w = .92; } else if (!cine && cup?.visit && (cup.visit.p === ST.seal.slot)) { const s = ST.seal.slot; cine = (PL.pc ||= { p: new V3(), l: new V3() }); cine.p.set(lerp(s.x, PL.x, .3), s.y + .36, s.z + .72); cine.l.set(s.x, s.y + .15, s.z); cine.w = .85; }
   if (cine) { PL.lc ||= { p: new V3(), q: new THREE.Quaternion() }; _m.lookAt(cine.p, cine.l, _up); if (PL.cw < .02) { PL.lc.p.copy(cine.p); PL.lc.q.setFromRotationMatrix(_m); } else { PL.lc.p.lerp(cine.p, 1 - Math.exp(-12 * dt)); PL.lc.q.slerp(_q2.setFromRotationMatrix(_m), 1 - Math.exp(-12 * dt)); } }
   PL.cw = damp(PL.cw, cine ? cine.w ?? 1 : 0, cine ? 9 : 8, dt); if (PL.cw < .003) PL.cw = 0; cam.position.copy(_s); cam.quaternion.copy(_q); if (PL.cw && PL.lc) { const w = smooth(clamp(PL.cw)); cam.position.lerp(PL.lc.p, w); cam.quaternion.slerp(PL.lc.q, w); }
-  const fov = S.opt.fov - (G.pour || G.mode === 'top' || G.mode === 'pipe' ? 14 : 0) + (innerWidth < innerHeight ? 12 : 0); if (Math.abs(cam.fov - fov) > .05) { cam.fov = damp(cam.fov, fov, 9, dt); cam.updateProjectionMatrix(); } cam.updateMatrixWorld();
+  const fov = S.opt.fov - (G.pour || G.mode === 'top' || G.mode === 'pipe' || G.mode === 'work' ? 14 : 0) + (innerWidth < innerHeight ? 12 : 0); if (Math.abs(cam.fov - fov) > .05) { cam.fov = damp(cam.fov, fov, 9, dt); cam.updateProjectionMatrix(); } cam.updateMatrixWorld();
 }
 const _up = new V3(0, 1, 0), _q2 = new THREE.Quaternion();
 function lookBy(dx, dy, s = 1) { if (G.paused) return; const m = .0022 * S.opt.sens * s; if (G.mode === 'play' && !(G.lock > 0) && !(G.pour && PL.cw > .3)) { PL.yaw -= dx * m; PL.pitch = clamp(PL.pitch - dy * m * (S.opt.invert ? -1 : 1), -1.3, 1.25); } }
 
 /* ---------- input ---------- */
 const CUR = { x: 0, y: 0, el: null };
-function moveCursor(dx, dy) { CUR.x = clamp(CUR.x + dx, 4, innerWidth - 4); CUR.y = clamp(CUR.y + dy, 4, innerHeight - 4); CUR.el.style.transform = `translate(${CUR.x}px,${CUR.y}px)`; const h = document.elementFromPoint(CUR.x, CUR.y)?.closest('button'); if (h !== CUR.h) { CUR.h?.classList.remove('hov'); h?.classList.add('hov'); CUR.h = h; } PL.mx = CUR.x / innerWidth; PL.my = CUR.y / innerHeight; }
+function moveCursor(dx, dy) { PL.ax += dx; PL.ay += dy; CUR.x = clamp(CUR.x + dx, 4, innerWidth - 4); CUR.y = clamp(CUR.y + dy, 4, innerHeight - 4); CUR.el.style.transform = `translate(${CUR.x}px,${CUR.y}px)`; const h = document.elementFromPoint(CUR.x, CUR.y)?.closest('button'); if (h !== CUR.h) { CUR.h?.classList.remove('hov'); h?.classList.add('hov'); CUR.h = h; } PL.mx = CUR.x / innerWidth; PL.my = CUR.y / innerHeight; }
 function lockPointer() { if (PL.touch || !G.canvas.requestPointerLock) return; try { const p = G.canvas.requestPointerLock(); p?.catch?.(() => {}); } catch { lockFail(); } }
 const lockFail = () => { PL.fails = (PL.fails || 0) + 1; if (!PL.everLocked && PL.fails >= 2) { PL.noLock = true; toast('Drag to look around, press on a station to use it'); } };
 function unlockPointer() { PL.wantUnlock = true; if (document.pointerLockElement) document.exitPointerLock(); }
@@ -98,25 +98,25 @@ function initInput() {
   addEventListener('keydown', e => {
     if (e.target.matches?.('input,select')) return; const inGame = INPLAY.includes(G.mode); if (map[e.code]) { PL.keys[map[e.code]] = true; if (inGame && !G.paused) e.preventDefault(); } if (e.repeat) return;
     if (e.code === 'Escape' || e.code === 'KeyP') { if (UI.closeTop()) return; if (inGame) { G.paused ? resume() : pause(); } return; } if (!inGame || G.paused) return;
-    if (e.code === 'KeyE' || e.code === 'Space') { e.preventDefault(); if (G.mode === 'play') press(); else if (e.code === 'KeyE' && ['pos', 'top', 'pipe'].includes(G.mode)) stepBack(); else handDown(); } if (G.mode === 'talk' && /^Digit[1-3]$/.test(e.code)) return Story.choose(+e.code.slice(5) - 1);
+    if (e.code === 'KeyE' || e.code === 'Space') { e.preventDefault(); PL.btn = PL.key = true; if (G.mode === 'play') press(); else if (e.code === 'KeyE' && ['pos', 'top', 'pipe'].includes(G.mode)) stepBack(); else handDown(); } if (G.mode === 'talk' && /^Digit[1-3]$/.test(e.code)) return Story.choose(+e.code.slice(5) - 1);
     if (NET.on && 'ZXCV'.includes(e.code.slice(3)) && e.code.length === 4) NET.say('ZXCV'.indexOf(e.code[3])); if (e.code === 'KeyQ') cycleTicket(e.shiftKey ? -1 : 1); if (e.code === 'KeyR' || e.code === 'KeyB') { UI.openBook(true); } if (/^Digit[1-9]$/.test(e.code)) { const t = G.tickets[+e.code.slice(5) - 1]; if (t) selectTicket(t); }
   });
-  addEventListener('keyup', e => { if (map[e.code]) PL.keys[map[e.code]] = false; if (e.code === 'KeyE' || e.code === 'Space') { release(); handUp(); } }); addEventListener('blur', () => { PL.keys = {}; endPour(); handUp(); });
+  addEventListener('keyup', e => { if (map[e.code]) PL.keys[map[e.code]] = false; if (e.code === 'KeyE' || e.code === 'Space') { PL.btn = PL.key = false; release(); handUp(); } }); addEventListener('blur', () => { PL.keys = {}; PL.btn = PL.key = false; endPour(); handUp(); });
   document.addEventListener('pointerlockchange', () => { const was = PL.locked; PL.locked = !!document.pointerLockElement; if (PL.locked && (G.paused || !INPLAY.includes(G.mode))) { PL.wantUnlock = true; document.exitPointerLock(); return; } document.body.classList.toggle('locked', PL.locked); if (was && !PL.locked && !PL.wantUnlock && INPLAY.includes(G.mode) && !G.paused) pause(); PL.wantUnlock = false; if (PL.locked) { PL.everLocked = true; CUR.x = innerWidth / 2; CUR.y = innerHeight / 2; moveCursor(0, 0); } });
   document.addEventListener('pointerlockerror', lockFail);
   document.addEventListener('mousemove', e => { if (!PL.locked) { PL.mx = e.clientX / innerWidth; PL.my = e.clientY / innerHeight; return; } const mx = clamp(e.movementX, -250, 250), my = clamp(e.movementY, -250, 250); uiMode() && !G.paused ? moveCursor(mx, my) : lookBy(mx, my); });
   document.addEventListener('wheel', e => { if (G.mode === 'play' && !G.paused && !e.target.closest?.('.panel')) cycleTicket(e.deltaY > 0 ? 1 : -1); }, { passive: true });
   // locked mode clicks land on the canvas; route them to the software cursor in close-up modes
-  document.addEventListener('mousedown', e => { AU.init(); if (!PL.locked || G.paused) return; if (e.button === 2) { stepBack(); return; } if (e.button) return; if (G.mode === 'play') press(); else if (G.mode === 'shake' || G.mode === 'kettle') handDown(); else if (uiMode()) { const b = document.elementFromPoint(CUR.x, CUR.y)?.closest('button'); if (b) b.click(); else handDown(); } });
-  document.addEventListener('mouseup', e => { if (e.button) return; if (PL.locked) { release(); handUp(); } }); document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('mousedown', e => { AU.init(); if (!PL.locked || G.paused) return; if (e.button === 2) { stepBack(); return; } if (e.button) return; PL.btn = true; if (G.mode === 'play') press(); else if (G.mode === 'shake' || G.mode === 'work') handDown(); else if (uiMode()) { const b = document.elementFromPoint(CUR.x, CUR.y)?.closest('button'); if (b) b.click(); else handDown(); } });
+  document.addEventListener('mouseup', e => { if (e.button) return; PL.btn = false; if (PL.locked) { release(); handUp(); } }); document.addEventListener('contextmenu', e => e.preventDefault());
   // unlocked: drag to look, press on a station to use it (mouse without lock, or touch)
   const pts = new Map(); let look = null;
   cv.addEventListener('pointerdown', e => {
-    AU.init(); if (e.pointerType === 'touch' && !PL.touch) { PL.touch = true; document.body.classList.add('touch'); } if (PL.locked || G.paused) return; if (!PL.touch && e.button === 0 && ['play'].includes(G.mode) && !PL.noLock) { lockPointer(); return; }
+    AU.init(); PL.lx = e.clientX; PL.ly = e.clientY; if (e.pointerType === 'touch' && !PL.touch) { PL.touch = true; document.body.classList.add('touch'); } if (PL.locked || G.paused) return; if (!PL.touch && e.button === 0 && ['play'].includes(G.mode) && !PL.noLock) { lockPointer(); return; }
     PL.mx = e.clientX / innerWidth; PL.my = e.clientY / innerHeight; try { cv.setPointerCapture(e.pointerId); } catch {} if (G.mode !== 'play') return handDown();
     PL.press = true; PL.hover = findHover(); const h = PL.hover, pr = h && !h.far && h.prompt(); look = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, h, moved: false }; if (h && pr?.ok && pr.hold && e.button === 0) { look.t = setTimeout(() => { if (look && !look.moved) { look.pour = true; press(); } }, 90); }
   });
-  cv.addEventListener('pointermove', e => { if (PL.locked) return; PL.mx = e.clientX / innerWidth; PL.my = e.clientY / innerHeight; if (!look || look.id !== e.pointerId || look.pour) return; if (!look.moved && Math.hypot(e.clientX - look.sx, e.clientY - look.sy) > 11) { look.moved = true; clearTimeout(look.t); } if (look.moved) lookBy(-(e.clientX - look.x) * (PL.touch ? 1.7 : 1.3), -(e.clientY - look.y) * (PL.touch ? 1.7 : 1.3)); look.x = e.clientX; look.y = e.clientY; });
+  cv.addEventListener('pointermove', e => { if (PL.locked) return; if (PL.lx !== undefined) { PL.ax += e.clientX - PL.lx; PL.ay += e.clientY - PL.ly; } PL.lx = e.clientX; PL.ly = e.clientY; PL.mx = e.clientX / innerWidth; PL.my = e.clientY / innerHeight; if (!look || look.id !== e.pointerId || look.pour) return; if (!look.moved && Math.hypot(e.clientX - look.sx, e.clientY - look.sy) > 11) { look.moved = true; clearTimeout(look.t); } if (look.moved) lookBy(-(e.clientX - look.x) * (PL.touch ? 1.7 : 1.3), -(e.clientY - look.y) * (PL.touch ? 1.7 : 1.3)); look.x = e.clientX; look.y = e.clientY; });
   const up = e => { handUp(); if (!look || look.id !== e.pointerId) return; clearTimeout(look.t); if (look.pour) release(); else if (!look.moved && e.type === 'pointerup') { PL.hover = look.h; press(); } look = null; PL.press = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   const j = $('#joy'), nub = $('#joy i'); const jm = e => { const r = j.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } PL.joy.x = Math.abs(x) < .15 ? 0 : x; PL.joy.y = Math.abs(y) < .15 ? 0 : y; nub.style.transform = `translate(${x * R * .6}px,${y * R * .6}px)`; }, je = () => { PL.joy.x = PL.joy.y = 0; nub.style.transform = ''; }; j.addEventListener('pointerdown', e => { j.setPointerCapture(e.pointerId); jm(e); }); j.addEventListener('pointermove', e => { if (j.hasPointerCapture(e.pointerId)) jm(e); }); j.addEventListener('pointerup', je); j.addEventListener('pointercancel', je);
 }
