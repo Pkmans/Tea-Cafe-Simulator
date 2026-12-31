@@ -17,7 +17,7 @@ function sigRecipe(o, id = 'sig') { const r = SIG_RATIO[o.ratio] || SIG_RATIO.ev
 function syncSig() { const i = RECIPES.findIndex(r => r.sig); if (i >= 0) RECIPES.splice(i, 1); delete RMAP.sig; if (S.sig) { const r = sigRecipe(S.sig); RECIPES.push(r); RMAP.sig = r; thumbFor(r); } }
 PAIRS.push(['jasmine', 'berry', 'Strawberry and jasmine are best friends'], ['matcha', 'mochi', 'Matcha and mochi, of course'], ['matcha', 'berry', 'Pink and green, always a hit'], ['pea', 'honey', 'Honey warms up the blue'], ['pea', 'star', 'A night sky in a cup']);
 // a thing from a pack needs the pack, anything else needs its day
-const owned = o => o.pack ? !!S.up[o.pack] : true;
+const owned = o => o.pack ? !!S.up[o.pack] || !!G.free : true;
 const cleanName = s => s.replace(/[^\p{L}\p{N} '’!-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 18);
 
 /* Cup prints and straws sold in the Style tab */

@@ -14,7 +14,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .btn:disabled{opacity:.5;pointer-events:none}
 .scr{position:fixed;inset:0;z-index:20;display:none}.scr.on{display:flex}
 .panel{background:var(--cream);border-radius:28px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c9b993 transparent}
-.dim{background:rgba(16,48,40,.62)}
+.dim{background:rgba(var(--dk),.62)}
 .center{align-items:center;justify-content:center;padding:16px}
 @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}}.panel,.pop{animation:pop .28s cubic-bezier(.2,.9,.3,1.2)}
 #fade{position:fixed;inset:0;background:var(--jade);opacity:0;pointer-events:none;z-index:4}
@@ -160,3 +160,10 @@ body.m-close #labels{opacity:0}
 .po{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.po button{position:relative;background:#fff;border-radius:16px;padding:5px 5px 8px;font-weight:900;font-size:13px;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:3px;border:4px solid transparent;color:var(--ink)}.po .on{border-color:var(--coral)}.po img{width:78px;height:78px;object-fit:contain}.po.f img{width:84px;height:52px}.po.s button{padding:12px}.po .lk img{filter:grayscale(1);opacity:.45}.po .lk span{opacity:.6}.po small{color:var(--coral2);font-size:11px;display:flex;align-items:center;gap:3px}.po small svg{width:13px;height:13px}
 .melk{display:flex;align-items:center;gap:16px;margin:12px 0}.melk img{width:104px;height:104px;border-radius:26px;background:var(--mint);object-fit:contain}
 @media(max-width:700px){#store:has(.me){flex-direction:column;justify-content:flex-end}#store .panel.me{border-radius:28px 28px 0 0;height:56vh;padding:14px 16px}.po{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}.po img{width:60px;height:60px}#me-turn p{bottom:10px}}
+
+#combo{transition:.2s}body.flow #stat .pill{box-shadow:0 0 0 4px #ffd15c,0 0 26px 6px rgba(255,190,90,.75)}body.flow:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;box-shadow:inset 0 0 90px 10px rgba(255,190,120,.35)}
+.snap{position:fixed;inset:0;z-index:60;pointer-events:none}.snap i{position:absolute;inset:0;background:#fff;animation:fl .5s forwards}@keyframes fl{to{opacity:0}}.snap img{position:absolute;right:24px;bottom:24px;width:min(260px,44vw);border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.35);transform:rotate(-5deg);animation:sn 3.2s forwards}@keyframes sn{0%{transform:translateY(120%) rotate(8deg)}12%,82%{transform:rotate(-5deg)}100%{transform:translateY(130%) rotate(-12deg)}}
+
+.tb2{display:none}body.touch .tb2{display:inline-flex}.tb2 svg,#pausebtn svg{width:22px;height:22px}#combo small{font-size:15px}
+.nw{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}.nw>div{display:flex;gap:11px;background:#fff;border-radius:18px;padding:12px 14px}.nw svg{width:30px;height:30px;color:var(--coral);flex:none}.nw p{font-size:14px;line-height:1.3;margin-top:2px}@media(max-width:560px){.nw{grid-template-columns:1fr}}
+.pola.sn .btn{margin-top:6px}

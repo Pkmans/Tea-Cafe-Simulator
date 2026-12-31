@@ -16,6 +16,8 @@ function spillAt(p, color, size = .11) { const o = G.mess.find(m => !m.on); if (
 const EVENTS = {
   bus: { t: 'School is out!', d: 'A wave of students is coming in', dur: 12, go() { for (let i = 0; i < 3; i++) after(i * 1.6 + .5, () => { if (G.day.phase === 'open') new Guest({}); }); } },
   golden: { t: 'Golden hour', d: 'Tips are doubled', dur: 45, go() {} },
+  ducks: { t: 'Duck parade!', d: 'Feed them as they waddle through', dur: 34, go() { G.fed = 0; AU.quack(); } },
+  idol: { t: 'A star is here!', d: 'Give them a perfect drink for a huge tip', dur: 14, go() { after(.6, () => new Guest({ type: 'idol' })); } },
   power: { t: 'Power cut!', d: 'Flip the breaker by the cups', dur: 1e9, go() { G.power = 0; G.powerT = 0; AU.tone(160, .5, { v: .18, to: 40, type: 'triangle' }); AU.stopLoops(); endPour(); drawBreaker(false); }, end() { G.power = 1; drawBreaker(true); } },
   inspect: { t: 'Health inspector on the way', d: 'Clear tables and wipe spills', dur: 32, go() {}, end() { const c = clean(); if (c >= .86) { earn(12, 'sale'); toast('Inspection passed, $12 grant', 'good'); AU.good(); bump('inspect'); } else { earn(-8, 'sale'); toast('Inspection failed, $8 fine', 'bad'); AU.bad(); } } },
 };
@@ -23,7 +25,7 @@ function startEvent(id) { const e = EVENTS[id]; G.ev = { id, left: e.dur, ...{ t
 function stopEvent(quiet) { const e = G.ev; if (!e) return; G.ev = null; if (!quiet) EVENTS[e.id].end?.(); UI.dirty = true; }
 function updateEvents(dt) {
   const D = G.day; if (NET.guest) { if (G.ev) G.ev.left -= dt; } else if (G.ev) { G.ev.left -= dt; if (G.ev.id === 'power') G.powerT += dt; if (G.ev.left <= 0) stopEvent(); }
-  else if (D.phase === 'open' && (D.n >= 3 || G.rush)) { D.evAt ??= G.rush ? 70 : D.length * rand(.3, .6); if (D.t >= D.evAt && (G.rush || !D.evDone) && D.length - D.t > 50 && (G.mode === 'play' || NET.on)) { D.evAt = G.rush ? D.t + rand(70, 110) : 1e12; const pool = ['bus', 'golden', 'power']; if (clean() < 1 && !G.rush) pool.push('inspect', 'inspect'); startEvent(pick(pool.filter(x => x !== G.lastEv))); G.lastEv = G.ev?.id; } }
+  else if (D.phase === 'open' && (D.n >= 3 || G.rush)) { D.evAt ??= G.rush ? 70 : D.length * rand(.3, .6); if (D.t >= D.evAt && (G.rush || !D.evDone) && D.length - D.t > 50 && (G.mode === 'play' || NET.on)) { D.evAt = G.rush ? D.t + rand(70, 110) : 1e12; const pool = ['bus', 'golden', 'power', 'ducks', 'ducks', 'idol']; if (G.free) pool.splice(2, 1); if (clean() < 1 && !G.rush) pool.push('inspect', 'inspect'); startEvent(pick(pool.filter(x => x !== G.lastEv))); G.lastEv = G.ev?.id; } }
   if (!NET.guest && D.phase === 'closing' && G.ev && G.ev.id !== 'power') stopEvent();
   SHOP.pw = damp(SHOP.pw ?? 1, G.power ? 1 : 0, G.power ? 14 : 9, dt); const pw = SHOP.pw, k = lerp(.4, 1, pw); SHOP.hemi.intensity *= k; SHOP.key.intensity *= lerp(.2, 1, pw); SHOP.pts.forEach(p => p.intensity *= pw); MAT.glow.color.setScalar(lerp(.25, 1, pw)); G.scene.environmentIntensity = .42 * k; if (G.ev?.id === 'golden') { SHOP.key.color.set('#ffcf85'); SHOP.key.intensity *= 1.2; }
 }

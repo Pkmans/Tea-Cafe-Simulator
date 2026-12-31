@@ -15,6 +15,8 @@ Open `index.html` in a desktop browser. It needs an internet connection the firs
 | Click or E | Use a station, hold to pour |
 | Q or wheel, 1 to 9 | Switch order |
 | R | Recipe book |
+| F | Dance |
+| T | Take a photo for the scrapbook |
 | Right click or E | Step back from a close-up |
 | Esc or P | Pause |
 
@@ -33,8 +35,11 @@ If a connection fails, open `connection-test.html` on each side to see what the 
 ## What is in it
 
 - A 12-day career with an award at the end, then endless days
-- Rush hour, an endless high-score mode
-- 10 drinks, plus a signature drink you design yourself
+- Rush hour, an endless high-score mode, and Free play with everything unlocked and no pressure
+- A character creator: hair, faces, hats, outfits, glasses, wings and more, seen by your friends in co-op
+- 16 drinks, six of them from packs in the store, plus a signature drink you design yourself
+- Shop themes that repaint the whole room, including three pink and lilac ones
+- Up to six brewers, and equipment or staff you can switch off again
 - Register, kiosk and delivery orders, including orders for two
 - Upgrades, decor, shop name, cup prints, regulars with gifts, stickers and drink photos
 - Weekly seasons after day 12, each with its own street and drink
@@ -42,7 +47,8 @@ If a connection fails, open `connection-test.html` on each side to see what the 
 - Hands-on drink making: heat the water, shake to a beat, pipe swirls, blossoms and hearts by hand
 - Six regulars with five-chapter stories, choices and a lasting perk each
 - Co-op for up to four: one player hosts, the others join with a link
-- Surprise events: school rush, golden hour, power cut, health inspector
+- Surprise events: school rush, golden hour, power cut, health inspector, duck parade, visiting star
+- Five perfect drinks in a row puts you in the flow, with bigger tips for a while
 
 Progress is saved in the browser at the end of each day.
 
@@ -64,6 +70,9 @@ The scripts are joined in filename order and share one scope, so there are no im
 | `12-sculpt.js`, `14-parts.js` | Smooth sculpted shapes, the player's hand, machine parts, plants |
 | `30-cup.js` | The drink model and how it is scored |
 | `32-craft.js` | Water temperature, the shaking groove, cream piped by hand |
+| `42-looks.js` | The character creator and its parts |
+| `55-decor.js` | Theme repainting, extra decor, the bunny robot |
+| `76-fun.js` | Flow, ducks, dancing, photos |
 | `40-people.js`, `50-shop.js` | Guests' looks, the room, the street, lighting |
 | `60-stations.js` | Everything behind the bar you can use |
 | `72-story.js` | The regulars' stories and their usual orders |

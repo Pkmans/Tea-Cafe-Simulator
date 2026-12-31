@@ -80,11 +80,12 @@ const AU = {
     this.loop('street', live, { f: 260, q: .4, v: .035 + near * .03, type: 'lowpass' }); if (!live) return;
     this.chat = (this.chat ?? 2) - dt; if (this.chat < 0) { const w = G.guests.filter(g => ['wait', 'queue', 'sit'].includes(g.state)); this.chat = rand(1.6, 5) / Math.max(1, w.length * .5); if (w.length > 1) { const g = pick(w); let out = this.sfx; if (this.ctx.createStereoPanner) { const p = this.ctx.createStereoPanner(), dx = g.p.group.position.x - PL.x, dz = g.p.group.position.z - PL.z; p.pan.value = clamp((dx * Math.cos(PL.yaw) - dz * Math.sin(PL.yaw)) / 5, -1, 1); p.connect(this.sfx); out = p; setTimeout(() => p.disconnect(), 2500); } this.talk(g.voice, 3 + Math.floor(rand(5)), .3, out); if (g.state === 'sit' || g.state === 'wait') g.p.talkT = .7; } }
   },
-  style() { const s = S.opt.track; return s !== 'auto' ? s : this.mood === 'busy' ? 'bossa' : (SHOP.dusk || 0) > .5 || SHOP.rain?.visible ? 'lantern' : 'cafe'; },
+  style() { const s = S.opt.track; return s !== 'auto' ? s : this.mood === 'busy' ? 'bossa' : palNow() ? 'bubble' : (SHOP.dusk || 0) > .5 || SHOP.rain?.visible ? 'lantern' : 'cafe'; },
   tempo: 76, mood: 'calm',
   startMusic() {
     const c = this.ctx, N = m => 440 * Math.pow(2, (m - 69) / 12);
     const chords = [[50, 57, 61, 64, 66], [47, 54, 57, 61, 64], [43, 50, 54, 57, 62], [45, 52, 55, 59, 62], [50, 57, 61, 64, 69], [42, 49, 57, 61, 64], [43, 50, 54, 59, 62], [45, 52, 57, 61, 64]];
+    const pop = [[48, 60, 64, 67, 71], [43, 59, 62, 67, 71], [45, 60, 64, 69, 72], [41, 57, 60, 65, 69], [48, 60, 64, 67, 72], [43, 59, 62, 67, 74], [41, 57, 60, 65, 72], [43, 59, 62, 65, 71]], tune = ['x..x..x.x..x....', 'x.x...x.x.x..x..', 'x..x..x.x...x.x.', 'x...x...x.xx....'], cpent = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84]; let bm = 5;
     const pent = [62, 64, 66, 69, 71, 74, 76, 78, 81, 83]; let step = 0, next = c.currentTime + .2, mel = 4;
     const play = (m, t, v) => { const s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner ? c.createStereoPanner() : null; s.buffer = this.pluck(N(m)); g.gain.value = v; s.connect(g); if (p) { p.pan.value = rand(-.4, .4); g.connect(p); p.connect(this.music); } else g.connect(this.music); s.start(t); };
     const at = t => t - c.currentTime;
@@ -92,7 +93,11 @@ const AU = {
       if (c.state !== 'running') { next = c.currentTime + .1; return; }
       if (next < c.currentTime - .5) next = c.currentTime + .1;
       while (next < c.currentTime + .35) {
-        const ty = this.style(), drums = ty !== 'lantern', tempo = this.tempo * (ty === 'lantern' ? .82 : ty === 'bossa' ? 1.12 : 1), s16 = 60 / tempo / 4, bar = Math.floor(step / 16), s = step % 16, ch = chords[bar % 8], t = next + (s % 2 ? s16 * .22 : 0), busy = this.mood === 'busy' || ty === 'bossa';
+        const ty = this.style(), drums = ty !== 'lantern', tempo = this.tempo * (ty === 'lantern' ? .82 : ty === 'bossa' ? 1.12 : ty === 'bubble' ? 1.42 : 1) * (G.flow > 0 ? 1.12 : 1), s16 = 60 / tempo / 4, bar = Math.floor(step / 16), s = step % 16, ch = (ty === 'bubble' ? pop : chords)[bar % 8], t = next + (s % 2 ? s16 * .22 : 0), busy = this.mood === 'busy' || ty === 'bossa';
+        if (ty === 'bubble') { // music-box pop: arpeggio, bouncy bass and a little tune that repeats
+          if (s % 2 === 0) play(ch[1 + [0, 2, 1, 3, 2, 3, 1, 2][s / 2]] + 12, t, .13); if ([0, 6, 8, 14].includes(s)) this.tone(N(ch[0] - (s === 6 || s === 14 ? 0 : 12)), .28, { v: .2, at: at(t), a: .008, type: 'triangle', out: this.music }); if (s % 8 === 0) this.tone(120, .14, { v: .2, to: 45, at: at(t), out: this.music }); if (s === 4 || s === 12) { this.hiss(.07, { v: .055, f: 2300, q: .7, at: at(t), out: this.music }); } if (s % 4 === 2) this.hiss(.03, { v: .025, f: 9000, at: at(t), out: this.music });
+          if (tune[bar % 4][s] === 'x') { const r = (Math.sin((bar % 16 < 8 ? bar % 4 : bar % 4 + 4) * 91.7 + s * 37.3) * 43758.5) % 1; bm = clamp(bm + Math.round(r * 2.6), 2, 10); if (s === 0) bm = clamp(bm, 4, 7); this.tone(N(cpent[bm] + 12), .2, { v: .045, at: at(t), type: 'square', a: .006, out: this.music }); play(cpent[bm] + 12, t, .22); } next += s16; step++; continue;
+        }
         if (s === 0) { ch.slice(1).forEach((m, i) => this.tone(N(m), 60 / this.tempo * 4.2, { v: .035, a: .5, at: at(t), type: i % 2 ? 'sine' : 'triangle', out: this.music })); }
         if (ty === 'bossa' ? [0, 6, 8, 14].includes(s) : s === 0 || s === 10) this.tone(N(ch[0] - 12 + (s === 10 || s === 6 || s === 14 ? 7 : 0)), .7, { v: .2, at: at(t), a: .01, out: this.music });
         if (drums && (s % 16 === 0 || s === 9 || (busy && s === 8))) this.tone(110, .16, { v: .22, to: 42, at: at(t), out: this.music });

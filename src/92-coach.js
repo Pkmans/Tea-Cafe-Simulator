@@ -27,6 +27,8 @@ const TIPS = [
   { id: 'chat', ic: 'talk', when: () => G.chat?.spot && G.mode === 'play', done: () => G.mode === 'talk' || !G.chat, t: 'A regular wants a word', d: () => 'Aim at them and talk. The shop waits for you.' },
   { id: 'pecan', ic: 'top', when: () => G.mode === 'top' && G.tp?.id === 'pecan', done: () => G.mode !== 'top', t: 'Make it pretty', d: () => 'Space the pecans evenly around the peak for a presentation bonus.' },
   { id: 'sprinkle', ic: 'top', when: () => G.mode === 'top' && G.tp && G.tp.id !== 'pecan', done: () => G.mode !== 'top', t: 'Sprinkle all the way round', d: () => `${holdKey()} and shake it around. The more you shake, the more falls. Even coverage earns a presentation bonus.` },
+  { id: 'fun', ic: 'heart', when: () => G.mode === 'play' && G.day.served > 2 && G.tickets.length < 2, done: () => G.danceT > 0, t: 'Have a little fun', d: () => PL.touch ? 'The note button makes you dance, the camera takes a photo.' : `${K('F')} to dance with your guests, ${K('T')} to take a photo.` },
+  { id: 'ducks', ic: 'heart', when: () => G.ev?.id === 'ducks', done: () => G.fed > 0, t: 'Ducks!', d: () => 'Walk up to them and feed all six for a bonus.' },
   { id: 'two', ic: 'again', when: () => G.tickets.length > 1 && G.mode === 'play' && G.day.served > 1, done: () => false, t: 'Two orders at once', d: () => PL.touch ? 'Tap a ticket to switch. Wooden coasters hold cups while you brew.' : `${K('Q')} switches orders. Wooden coasters hold cups while you brew.` },
   { id: 'table', ic: 'heart', when: () => SHOP.tables.some(t => t.trash) && G.mode === 'play', done: () => !SHOP.tables.some(t => t.trash), t: 'Clear the tables', d: () => 'Guests leave cups behind. Walk round the left end of the bar to tidy up.' },
 ];

@@ -34,6 +34,11 @@ const STICKERS = [
   ['story', 'Good listener', "Finish one regular's story", 'talk', '#f8b8c0', () => st('stories') >= 1],
   ['stories', 'Part of the street', 'Finish all six stories', 'talk', '#ffd15c', () => st('stories') >= 6],
   ['coop', 'Two aprons', 'Finish a day with a friend', 'heart', '#bcd3ea', () => st('coop') >= 1],
+  ['flow', 'Unstoppable', 'Get in the flow 3 times', 'star', '#ffd15c', () => st('flow') >= 3],
+  ['duck', 'Duck friend', 'Feed the ducks 12 times', 'heart', '#ffe08a', () => st('ducks') >= 12],
+  ['dance', 'Dance floor', 'Get the shop dancing 5 times', 'heart', '#d9c4ec', () => st('dance') >= 5],
+  ['snap', 'Say cheese', 'Take 5 photos', 'star', '#bcd3ea', () => st('snaps') >= 5],
+  ['pack', 'Bigger menu', 'Own all three ingredient packs', 'book', '#f8b8c0', () => S.up.pk_berry && S.up.pk_matcha && S.up.pk_star],
   ['gold', 'Golden Leaf', 'Win the festival award', 'leaf', '#ffcf5c', () => S.golden],
 ];
 function checkStickers() { if (NET.guest) return; S.stick ||= {}; for (const [id, name, , ic, bg, ok] of STICKERS) if (!S.stick[id] && ok()) { S.stick[id] = 1; const now = performance.now(), at = Math.max(now, checkStickers.free || 0); checkStickers.free = at + 3600; setTimeout(() => { const e = document.createElement('div'); e.className = 'newst' + (INPLAY.includes(G.mode) && !PL.touch ? '' : ' hi'); e.innerHTML = `<i style="background:${bg}">${icon(ic)}</i><span>New sticker<b>${name}</b></span>`; document.body.append(e); AU.ready(); setTimeout(() => e.classList.add('out'), 3400); setTimeout(() => e.remove(), 3900); }, at - now); } }
@@ -46,10 +51,10 @@ function chapters(n) { const c = storyAt(n), a = S.story?.[n]?.a || [], Q = STOR
 const Scrap = {
   tab: 'st',
   open() {
-    const got = STICKERS.filter(s => S.stick?.[s[0]]).length, tabs = [['st', `Stickers ${got}/${STICKERS.length}`], ['fr', 'Friends'], ['al', `Photos ${S.album.length}`]];
+    const got = STICKERS.filter(s => S.stick?.[s[0]]).length, tabs = [['st', `Stickers ${got}/${STICKERS.length}`], ['fr', 'Friends'], ['al', `Photos ${S.album.length + (S.snaps?.length || 0)}`]];
     const body = { st: () => `<div class="stks">${STICKERS.map(([id, n, d, ic, bg]) => { const on = S.stick?.[id]; return `<div class="${on ? 'on' : ''}"><i style="background:${on ? bg : '#e4d8bd'}">${icon(ic)}</i><b>${n}</b><small>${d}</small></div>`; }).join('')}</div>`,
       fr: () => `<div class="frs">${REGULARS.map(r => { const f = FRIENDS[r.name], h = hearts(r.name), g = S.gifts[r.name]; return `<div><img alt="" src="${friendPic(r.name)}"><div><b>${r.name}</b><span class="hr">${'♥'.repeat(h)}<s>${'♥'.repeat(5 - h)}</s></span><p>${h ? `The usual: ${usualText(r)}.` : 'You have not met properly yet.'}</p><p class="g">${g ? `Gave you a ${f.gift.toLowerCase()}. ${f.note}` : h ? `${Math.max(1, 3 - h)} more great ${3 - h <= 1 ? 'cup' : 'cups'} and they will bring something.` : `Drops in from day ${r.day}.`}</p>${chapters(r.name)}</div></div>`; }).join('')}</div>`,
-      al: () => S.album.length ? `<div class="alb">${[...S.album].reverse().map((a, i) => `<div class="pola" style="transform:rotate(${[-2, 1.5, -1, 2.2][i % 4]}deg)"><img alt="" src="${a.img}"><b>${esc(a.r)}</b>Day ${a.d}, for ${esc(a.n)}</div>`).join('')}</div>` : '<p class="lead">Your best cup of each day gets its photo here. Finish a day to add the first one.</p>' }[this.tab]();
+      al: () => S.album.length || S.snaps?.length ? `<div class="alb">${[...(S.snaps || [])].reverse().map((a, i) => `<div class="pola sn" style="transform:rotate(${[1.5, -2, 2, -1][i % 4]}deg)"><img alt="Shop photo" src="${a.img}"><a class="btn sm" download="petal-and-cloud.jpg" href="${a.img}">Save</a></div>`).join('')}${[...S.album].reverse().map((a, i) => `<div class="pola" style="transform:rotate(${[-2, 1.5, -1, 2.2][i % 4]}deg)"><img alt="" src="${a.img}"><b>${esc(a.r)}</b>Day ${a.d}, for ${esc(a.n)}</div>`).join('')}</div>` : '<p class="lead">Your best cup of each day gets its photo here. You can also take your own: press T in the shop.</p>' }[this.tab]();
     UI.modal(`<div class="panel card x"><div class="top"><h2>Scrapbook</h2><button class="btn jade" data-x>Close</button></div><div class="tabs">${tabs.map(([k, l]) => `<button data-k="${k}" class="${k === this.tab ? 'on' : ''}">${l}</button>`).join('')}</div>${body}</div>`, m => m.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { this.tab = b.dataset.k; AU.click(); this.open(); $('#modal .panel').style.animation = 'none'; }));
   },
 };
