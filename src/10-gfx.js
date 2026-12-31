@@ -45,7 +45,7 @@ function planarUV(g, scale) {
 }
 function setTheme(id) {
   const t = THEMES[id] || THEMES.jade;
-  for (const k of ['wall', 'tile', 'front', 'trim']) MAT[k].color.set(t[k]);
+  for (const k of ['wall', 'tile', 'front', 'trim']) MAT[k].color.set(t[k]); for (const k of ['wall', 'tile']) { MAT[k].emissive.set(t[k]); MAT[k].emissiveIntensity = t.glow || 0; }
 }
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new V3(), _s = new V3(), _c = new THREE.Color();

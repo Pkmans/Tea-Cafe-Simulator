@@ -15,6 +15,9 @@ function sigAppeal(o) { // 1..5, with the reasons guests would give
 }
 function sigRecipe(o, id = 'sig') { const r = SIG_RATIO[o.ratio] || SIG_RATIO.even; return { id, name: o.name, zh: '特調', day: o.day || SIG_DAY, price: +(4.25 + (o.milk ? (o.milk === 'oat' ? 1 : .75) : 0) + (o.addin ? .75 : 0) + (o.cream ? 1 : 0) + (o.top ? .75 : 0) + (sigAppeal(o).v >= 4 ? .75 : 0)).toFixed(2), tea: o.tea, teaAmt: o.milk ? r[1] : .84, milk: o.milk, milkAmt: o.milk ? r[2] : 0, syrup: o.syrup, addin: o.addin, cream: o.cream, top: o.cream ? o.top : null, bg: o.bg, desc: 'Your own recipe.', sig: true }; }
 function syncSig() { const i = RECIPES.findIndex(r => r.sig); if (i >= 0) RECIPES.splice(i, 1); delete RMAP.sig; if (S.sig) { const r = sigRecipe(S.sig); RECIPES.push(r); RMAP.sig = r; thumbFor(r); } }
+PAIRS.push(['jasmine', 'berry', 'Strawberry and jasmine are best friends'], ['matcha', 'mochi', 'Matcha and mochi, of course'], ['matcha', 'berry', 'Pink and green, always a hit'], ['pea', 'honey', 'Honey warms up the blue'], ['pea', 'star', 'A night sky in a cup']);
+// a thing from a pack needs the pack, anything else needs its day
+const owned = o => o.pack ? !!S.up[o.pack] : true;
 const cleanName = s => s.replace(/[^\p{L}\p{N} '’!-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 18);
 
 /* Cup prints and straws sold in the Style tab */

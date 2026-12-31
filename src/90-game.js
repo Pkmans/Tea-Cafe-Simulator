@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const KEY = 'petal-and-cloud-v1';
 const freshOpt = () => ({ master: .8, music: .5, sfx: .8, sens: 1, fov: 68, quality: 'auto', qv: 1, bob: true, hints: true, toggle: false, invert: false, diff: 'standard', tips: true, craft: 'full', track: 'auto', season: 'auto', text: 1, safe: false });
-const freshSave = () => ({ v: 1, day: 1, money: 30, up: {}, theme: 'jade', themes: { jade: 1 }, recent: [], petals: {}, served: 0, perfect: 0, made: {}, bestCombo: 0, golden: false, debt: 0, tutorial: false, tips: {}, album: [], friends: {}, story: {}, gifts: {}, sig: null, shop: '', hand: 'honey', nail: 'bare', print: 'petals', prints: { petals: 1 }, straw: 'coral', straws: { coral: 1 }, stick: {}, stat: {}, started: false, history: [] });
+const freshSave = () => ({ have: {}, v: 1, day: 1, money: 30, up: {}, theme: 'jade', themes: { jade: 1 }, recent: [], petals: {}, served: 0, perfect: 0, made: {}, bestCombo: 0, golden: false, debt: 0, tutorial: false, tips: {}, album: [], friends: {}, story: {}, gifts: {}, sig: null, shop: '', hand: 'honey', nail: 'bare', print: 'petals', prints: { petals: 1 }, straw: 'coral', straws: { coral: 1 }, stick: {}, stat: {}, started: false, history: [] });
 const S = { ...freshSave(), opt: freshOpt(), rush: { best: 0, served: 0 } };
 const G = { mode: 'boot', paused: false, t: 0, cups: [], guests: [], regQ: [], tickets: [], pickup: [], held: null, sel: null, day: { n: 1, phase: 'menu', num: 0, regs: new Set(), stars: [], reviews: [] }, stats: { brews: 0, perfectBrews: 0, waste: 0 }, combo: 0, catCd: 0, power: 1, powerT: 0, mess: [], ice: 16, cream: {}, ev: null, cine: null, brewers: [] };
 const Store = {
@@ -12,7 +12,7 @@ const Store = {
   save() { if (NET.guest) return NET.saveOwn(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { this.off = true; } },
   reset() { const { opt, rush } = S; for (const k of Object.keys(S)) delete S[k]; Object.assign(S, freshSave(), { opt, rush }); syncSig(); applyStyle(); HAND.tone(); this.save(); },
 };
-const openRecipes = () => RECIPES.filter(r => r.day <= (G.rush ? Math.max(5, S.day) : G.day.n));
+const openRecipes = () => RECIPES.filter(r => r.day <= (G.rush ? Math.max(5, S.day) : G.day.n) && owned(r));
 
 /* ---------- Day flow ---------- */
 function clearWorld() { TM.length = 0; G.ev = null; G.power = 1; if (G.lever) drawBreaker(true); for (const m of G.mess) { m.on = false; m.g.visible = false; } G.ice = stockMax('ice'); G.cream = {}; for (const c in CREAMS) G.cream[c] = stockMax('cream'); $('#toasts').innerHTML = '';  for (const g of G.guests) g.dispose(); G.guests = []; for (const c of [...G.cups]) c.dispose(); G.cups = []; for (const t of SHOP.tables) { t.trash?.dispose(); t.trash = null; t.seats.forEach(s => s.used = null); } waitUse.fill(null); G.regQ = []; G.tickets = []; G.pickup = []; G.held = null; G.sel = null; G.pour = null; G.cine = null; G.modeSlot = null; if (G.pp) endPipe(); if (G.wk) endWork(); G.sh = null; G.tp = null; G.chat = null; Story.cur = null; G.lock = 0; G.combo = 0; streamM.visible = markM.visible = false; for (const b of G.brewers) { b.state = 'empty'; b.kind = null; b.amt = 0; b.show = b.sm = 0; } SHOP.kiosks.forEach(k => { k.user = null; drawKiosk(k, 'idle'); }); clearLabels(); AU.stopLoops(); }

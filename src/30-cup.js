@@ -33,9 +33,9 @@ const pecanMat = std({ roughness: .42 });
 const TOPGEO = {
   osmanthus: () => { const k = new Kit(); for (let i = 0; i < 4; i++) k.sph('matte', '#fff', .5, Math.cos(i * TAU / 4) * .5, 0, Math.sin(i * TAU / 4) * .5, 1, .35, 1, 6); return k.build().children[0].geometry; },
   rose: () => { const g = new THREE.SphereGeometry(1, 16, 8, 0, TAU, 0, Math.PI * .42); g.scale(1, .5, 1.25); g.rotateX(.3); return g; },
-  crumb: () => new THREE.DodecahedronGeometry(.62, 0), dust: () => new THREE.TetrahedronGeometry(.42, 0),
+  berry: () => { const g = new THREE.DodecahedronGeometry(.7, 0); g.scale(1, .7, .8); return g; }, star: () => { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, r = i % 2 ? .45 : 1; i ? s.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s.moveTo(r, 0); } const g = new THREE.ExtrudeGeometry(s, { depth: .3, bevelEnabled: false }); g.rotateX(-Math.PI / 2); return g; }, crumb: () => new THREE.DodecahedronGeometry(.62, 0), dust: () => new THREE.TetrahedronGeometry(.42, 0),
 };
-const TOPSIZE = { osmanthus: .0052, rose: .0086, crumb: .0062, dust: .0044 };
+const TOPSIZE = { berry: .0068, star: .0066, osmanthus: .0052, rose: .0086, crumb: .0062, dust: .0044 };
 const _tg = {};
 const cupPrint = () => cupPrint.t ||= canvasTex(1024, 512, (g, w, h) => drawPrint(g, w, h));
 function fitText(g, t, max, size, f, wt = 400) { g.font = `${wt} ${size}px ${f}`; const m = g.measureText(t).width; if (m > max) g.font = `${wt} ${size * max / m}px ${f}`; }
@@ -116,9 +116,9 @@ class Cup {
     this.refresh();
   }
   addAddin(kind) {
-    this.addin = kind; const pearls = kind === 'pearls', n = pearls ? 34 : 22;
-    const geo = pearls ? (_pearlGeo ||= new THREE.SphereGeometry(.0068, 10, 8)) : (Cup.jellyGeo ||= new RoundedBoxGeometry(.013, .011, .013, 2, .003));
-    const im = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: ADDINS[kind].color, roughness: .15, transparent: !pearls, opacity: pearls ? 1 : .9 }), n), o = new THREE.Object3D();
+    this.addin = kind; const pearls = kind === 'pearls', round = kind !== 'jelly', n = pearls ? 34 : 22;
+    const geo = kind === 'mochi' ? (Cup.mochiGeo ||= new THREE.SphereGeometry(.0082, 12, 9).scale(1, .82, 1)) : pearls ? (_pearlGeo ||= new THREE.SphereGeometry(.0068, 10, 8)) : (Cup.jellyGeo ||= new RoundedBoxGeometry(.013, .011, .013, 2, .003));
+    const im = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: ADDINS[kind].color, roughness: .15, transparent: !round, opacity: round ? 1 : .9 }), n), o = new THREE.Object3D();
     for (let i = 0; i < n; i++) { const y = .009 + Math.floor(i / 12) * .0105, a = i * 2.4, r = Math.sqrt((i % 12) / 12) * (this.d.r0 - .006) + .001; o.position.set(Math.cos(a) * (r + .002), y, Math.sin(a) * (r + .002)); o.rotation.set(rand(3), rand(3), rand(3)); o.scale.setScalar(rand(.9, 1.1)); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }
     this.bits.add(im); im.scale.set(1.075, 1, 1.075); this.refresh();
   }

@@ -8,7 +8,7 @@ const easeT = () => NET.on ? .85 : ['pipe', 'shake', 'work', 'top'].includes(G.m
 const tolNow = () => DIFF[S.opt.diff].tol;
 
 /* ---------- Water: each tea likes its own temperature ---------- */
-const WATER = { jasmine: [80, 'Green tea scalds easily'], oolong: [89, 'Hot, not boiling'], black: [96, 'Black tea loves near boiling'], hojicha: [92, 'Roasted leaves like it hot'] };
+const WATER = { jasmine: [80, 'Green tea scalds easily'], oolong: [89, 'Hot, not boiling'], black: [96, 'Black tea loves near boiling'], hojicha: [92, 'Roasted leaves like it hot'], matcha: [78, 'Matcha hates a boil'], pea: [94, 'Flowers need heat to turn blue'] };
 function beginBrew(b, kind, k) { b.kind = kind; b.state = 'brew'; b.t = 0; b.amt = 0; b.dinged = b.warned = false; b.str = 'mid'; b.wq = k ? k.q : 1; b.wnote = k ? k.note : ''; b.bloom = k?.bloom ? 1 : 0; b.win = BREW_WINDOW * (k?.q === 1 ? 1.3 : 1); dropHeld(); AU.scoop(); G.stats.brews++; }
 const STRENGTH = { light: 'Light', mid: 'Balanced', strong: 'Strong' };
 const strengthAt = b => { const f = (b.t - TEAS[b.kind].brew) / b.win; return f < .34 ? 'light' : f < .67 ? 'mid' : 'strong'; };
@@ -56,7 +56,7 @@ const ARTS = {
   blossom: { name: 'Blossom', r: .185, at: t => { if (t < .68) { const a = t / .68 * TAU, r = .45 + .21 * Math.cos(a * 5); return [Math.cos(a) * r, Math.sin(a) * r]; } const f = (t - .68) / .32, a = f * TAU * 1.5, r = .66 * (1 - smooth(clamp(f * 3))) + .21 * smooth(clamp(f * 3)) * (1 - f); return [Math.cos(a) * r, Math.sin(a) * r]; } },
   heart:   { name: 'Heart', r: .19, at: t => { const k = t < .55 ? 1 : lerp(1, .44, smooth(clamp((t - .55) / .12))), a = (t < .55 ? t / .55 : (t - .55) / .45) * TAU; return [Math.pow(Math.sin(a), 3) * .66 * k, -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 17 * .64 * k - .02]; } },
 };
-const ART_FOR = { cloud: 'swirl', ruby: 'swirl', osman: 'blossom', rose: 'blossom', garden: 'swirl', ember: 'swirl', midnight: 'swirl', petalrain: 'blossom', sunfloat: 'blossom', maple: 'swirl', snowlamp: 'swirl', sig: 'blossom' };
+const ART_FOR = { cloud: 'swirl', ruby: 'swirl', osman: 'blossom', rose: 'blossom', garden: 'swirl', ember: 'swirl', midnight: 'swirl', petalrain: 'blossom', sunfloat: 'blossom', maple: 'swirl', snowlamp: 'swirl', sig: 'blossom', berrycloud: 'swirl', meadow: 'swirl', bluehour: 'swirl', galaxy: 'blossom' };
 const artFor = s => !s || !RMAP[s.r]?.cream ? 'swirl' : s.art || ART_FOR[s.r] || 'swirl';
 const idealPile = id => (idealPile.c ||= {})[id] ||= (() => { const p = new Pile(ARTS[id].r), n = 200; for (let i = 0; i < n; i++) { const [x, z] = ARTS[id].at((i + .5) / n); p.add(x, z, 1 / n, !i); } p.flush(); return p; })();
 function artScore(pile, id) { // how closely the cream matches the shape, 0..1
