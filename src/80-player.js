@@ -31,7 +31,7 @@ const HAND = {
 };
 
 /* ---------- held items ---------- */
-function takeCup(size, ticket) { const c = new Cup(size); c.blend = 0; c.group.position.copy(ST['cup' + size].center); G.scene.add(c.group); G.cups.push(c); G.held = { type: 'cup', cup: c }; const t = ticket || (G.sel && !G.sel.cup ? G.sel : G.tickets.find(t => !t.cup && !(NET.on && NET.peer.n === t.num)) || G.tickets.find(t => !t.cup)); if (t) bindCup(c, t); AU.pick(); UI.dirty = true; return c; }
+function takeCup(size, ticket) { const c = new Cup(size); c.blend = 0; c.group.position.copy(ST['cup' + size].center); G.scene.add(c.group); G.cups.push(c); G.held = { type: 'cup', cup: c }; const t = ticket || (G.sel && !G.sel.cup ? G.sel : G.tickets.find(t => !t.cup && !NET.taken(t.num)) || G.tickets.find(t => !t.cup)); if (t) bindCup(c, t); AU.pick(); UI.dirty = true; return c; }
 function dropHeld() { const c = heldCup(); if (c) { if (c.ticket) { c.ticket.cup = null; } c.dead = true; c.dispose(); G.cups.splice(G.cups.indexOf(c), 1); } G.held = null; UI.dirty = true; }
 function dip(st, t = .4) { const c = heldCup(); if (c) c.visit = { p: st.slot, t }; }
 function sealCup() { const c = heldCup(); c.visit = { p: ST.seal.slot, t: 1.05 }; G.lock = 1.05; after(.33, () => { ST.seal.kick = 1; }); after(.56, () => { if (!c.dead) { c.addLid(); AU.seal(); FX.burst('star', c.group.position.clone().add(new V3(0, .2, 0)), 5, { size: .03, speed: .3, color: '#fff6d8' }); UI.dirty = true; } }); }

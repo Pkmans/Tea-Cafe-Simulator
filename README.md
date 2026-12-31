@@ -22,7 +22,7 @@ Touch and game controllers also work.
 
 ## Play together
 
-Choose **Play together** in the menu, get a link and send it to a friend. The host's browser runs the shop and keeps the save, so both pages need to stay open. The players' browsers connect directly through [PeerJS](https://peerjs.com), whose free public server introduces them. Both players need the same version of the game.
+Choose **Play together** in the menu, get a link and send it to up to three friends. The host's browser runs the shop and keeps the save, so that page needs to stay open. Everyone's browser connects directly to the host through [PeerJS](https://peerjs.com), whose free public server introduces them. Everyone needs the same version of the game.
 
 If a connection fails, open `connection-test.html` on each side to see what the network allows.
 
@@ -41,7 +41,7 @@ If a connection fails, open `connection-test.html` on each side to see what the 
 - A helper to hire for the register, and a small wish every day
 - Hands-on drink making: heat the water, shake to a beat, pipe swirls, blossoms and hearts by hand
 - Six regulars with five-chapter stories, choices and a lasting perk each
-- Two-player co-op: one player hosts, the other joins with a link
+- Co-op for up to four: one player hosts, the others join with a link
 - Surprise events: school rush, golden hour, power cut, health inspector
 
 Progress is saved in the browser at the end of each day.
@@ -73,7 +73,7 @@ The scripts are joined in filename order and share one scope, so there are no im
 | `90-game.js` | Game state, day flow, close-up modes, saving |
 | `92-coach.js`, `93-scrapbook.js`, `95-ui.js` | Tips, scrapbook, menus and HUD |
 | `34-hands.js` | Hands-on stations: taps, bottles, pumps, scoops, the lid lever |
-| `96-coop.js` | Two-player co-op over a direct browser connection |
+| `96-coop.js` | Co-op for up to four over direct browser connections |
 | `99-main.js` | Renderer, main loop, start-up |
 
 Most balance changes only touch `00-data.js`.

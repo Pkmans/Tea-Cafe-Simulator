@@ -2,8 +2,8 @@
    EXTRAS — signature drink, daily special, friendships
    ============================================================ */
 /* Co-op state. 96-coop.js fills in the rest; everything here is inert when playing alone */
-const NET = { on: false, host: false, guest: false, live: false, frozen: null, scope: null, peer: null, op() {}, use() {}, busy: () => '', freeze() {}, tick() {}, install() {} };
-const atPos = () => G.mode === 'pos' || (NET.on && NET.peer?.m === 'pos'), inTalk = () => G.mode === 'talk' || (NET.on && NET.peer?.m === 'talk');
+const NET = { on: false, host: false, guest: false, live: false, frozen: null, scope: null, peer: null, peers: [], from: null, crew: () => 1, taken: () => false, who: () => null, op() {}, use() {}, busy: () => '', freeze() {}, tick() {}, install() {} };
+const atPos = () => G.mode === 'pos' || !!NET.who(p => p.m === 'pos'), inTalk = () => G.mode === 'talk' || !!NET.who(p => p.m === 'talk');
 const SIG_DAY = 5; // the lab opens once this day is reached
 const SIG_RATIO = { strong: ['Strong', .62, .22], even: ['Balanced', .52, .30], milky: ['Milky', .38, .46] };
 const SIG_BG = ['#f0b9a0', '#ffd98a', '#a9cdb8', '#bcd3ea', '#d9c4ec', '#f8b8c0'];

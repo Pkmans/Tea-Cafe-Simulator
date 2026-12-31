@@ -129,7 +129,7 @@ function buildStations(scene) {
   addStation('cat', { g: SHOP.decor.cat, moving: true, hit: [0, 0, 0, .4, .5, .4], range: 2.6, on: () => SHOP.decor.cat.visible, prompt: () => say('Pet Mochi', true, false, G.catCd > 0 ? '' : 'Calms waiting guests'), tap() { const c = SHOP.decor.cat; c.userData.happy = 2.5; AU.purr(); bump('pets'); FX.burst('heart', c.position.clone().add(new V3(0, .5, 0)), 5, { size: .07, speed: .2, up: .5, color: ['#ff8a9a', '#ffb0b8'], life: 1.3 }); if (G.catCd <= 0) { G.catCd = 30; for (const t of G.tickets) t.left = Math.min(t.max, t.left + t.max * .12); for (const q of G.regQ) q.pat = Math.min(q.patMax, q.pat + 8); toast('Everyone feels calmer'); } } });
 
   /* a regular who wants a word */
-  addStation('chat', { g: null, hit: [2.34, 1.4, -.85, .62, .95, .6], range: 3.2, on: () => !!G.chat?.spot, prompt: () => say(`Talk to ${G.chat.name}`, true, false, NET.on ? `${NET.peer.name} has the shop` : 'Time stops while you talk'), tap() { Story.start(); } });
+  addStation('chat', { g: null, hit: [2.34, 1.4, -.85, .62, .95, .6], range: 3.2, on: () => !!G.chat?.spot, prompt: () => say(`Talk to ${G.chat.name}`, true, false, NET.on ? `${NET.names()} ${NET.crew() > 2 ? 'have' : 'has'} the shop` : 'Time stops while you talk'), tap() { Story.start(); } });
 
   buildMess(root); buildBreaker(root);
   /* pour stream + target ring */

@@ -147,3 +147,4 @@ body.m-close #joy,body.m-close #tb{display:none!important}
 
 #topui.wk{padding-right:10px;transition:background .15s}#topui.wk span{min-width:min(250px,50vw)}#topui.wk b[hidden]{display:none}#topui.good{background:#2f9e6b}#topui.good b{color:#fff}
 body.m-close #labels{opacity:0}
+#pal>div+div{margin-top:3px}
