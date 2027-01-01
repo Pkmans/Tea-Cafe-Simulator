@@ -3,7 +3,7 @@
    ============================================================ */
 const STOCK = { ice: 16, cream: 9 };
 const stockMax = k => Math.round(STOCK[k] * (S.up.bins ? 2 : 1));
-const clean = () => clamp(1 - SHOP.tables.filter(t => t.trash).length * .13 - G.mess.filter(m => m.on).length * .14);
+const clean = () => clamp(1 - SHOP.tables.filter(t => t.trash).length * .13 - G.mess.filter(m => m.on).length * .14 - (G.win ? .1 : 0) - (SUP.trash >= 12 ? .08 : 0));
 function buildMess(root) { // pooled puddles that can appear on either counter
   G.mess = Array.from({ length: 5 }, (_, i) => {
     const g = new THREE.Group(), geo = new THREE.CircleGeometry(1, 30), p = geo.attributes.position, sd = rand(9); for (let j = 1; j < p.count; j++) { const a = Math.atan2(p.getY(j), p.getX(j)), k = .8 + .2 * Math.sin(a * 3 + sd) + .1 * Math.sin(a * 5 + sd * 2); p.setXY(j, p.getX(j) * k, p.getY(j) * k); } geo.rotateX(-Math.PI / 2);
@@ -25,7 +25,7 @@ function startEvent(id) { const e = EVENTS[id]; G.ev = { id, left: e.dur, ...{ t
 function stopEvent(quiet) { const e = G.ev; if (!e) return; G.ev = null; if (!quiet) EVENTS[e.id].end?.(); UI.dirty = true; }
 function updateEvents(dt) {
   const D = G.day; if (NET.guest) { if (G.ev) G.ev.left -= dt; } else if (G.ev) { G.ev.left -= dt; if (G.ev.id === 'power') G.powerT += dt; if (G.ev.left <= 0) stopEvent(); }
-  else if (D.phase === 'open' && (D.n >= 3 || G.rush)) { D.evAt ??= G.rush ? 70 : D.length * rand(.3, .6); if (D.t >= D.evAt && (G.rush || !D.evDone) && D.length - D.t > 50 && (G.mode === 'play' || NET.on)) { D.evAt = G.rush ? D.t + rand(70, 110) : 1e12; const pool = ['bus', 'golden', 'power', 'ducks', 'ducks', 'idol']; if (G.free) pool.splice(2, 1); if (clean() < 1 && !G.rush) pool.push('inspect', 'inspect'); startEvent(pick(pool.filter(x => x !== G.lastEv))); G.lastEv = G.ev?.id; } }
+  else if (D.phase === 'open' && (D.n >= 3 || G.rush)) { D.evAt ??= G.rush ? 70 : D.length * rand(.3, .6); if (D.t >= D.evAt && (G.rush || !D.evDone) && D.length - D.t > 50 && (G.mode === 'play' || NET.on)) { D.evAt = G.rush ? D.t + rand(70, 110) : 1e12; const pool = ['bus', 'golden', 'power', 'ducks', 'ducks', 'idol']; if (G.free) pool.splice(2, 1); if (D.n >= 4 && !G.rush) pool.push('raccoon', 'raccoon', 'raccoon'); if (D.n === 4) { pool.length = 0; pool.push('raccoon'); } if (clean() < 1 && !G.rush) pool.push('inspect', 'inspect'); startEvent(pick(pool.filter(x => x !== G.lastEv))); G.lastEv = G.ev?.id; } }
   if (!NET.guest && D.phase === 'closing' && G.ev && G.ev.id !== 'power') stopEvent();
   SHOP.pw = damp(SHOP.pw ?? 1, G.power ? 1 : 0, G.power ? 14 : 9, dt); const pw = SHOP.pw, k = lerp(.4, 1, pw); SHOP.hemi.intensity *= k; SHOP.key.intensity *= lerp(.2, 1, pw); SHOP.pts.forEach(p => p.intensity *= pw); MAT.glow.color.setScalar(lerp(.25, 1, pw)); G.scene.environmentIntensity = .42 * k; if (G.ev?.id === 'golden') { SHOP.key.color.set('#ffcf85'); SHOP.key.intensity *= 1.2; }
 }

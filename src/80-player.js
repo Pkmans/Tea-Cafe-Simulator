@@ -4,7 +4,7 @@
    ============================================================ */
 const PL = { x: 2.6, z: 1.35, yaw: 0, pitch: -.12, vx: 0, vz: 0, bob: 0, keys: {}, ax: 0, ay: 0, btn: false, key: false, joy: { x: 0, y: 0 }, locked: false, touch: false, mx: .5, my: .5, cine: null, cw: 0, hover: null, stepT: 0, goX: null };
 const EYE = 1.62, _ray = new THREE.Raycaster(), _nd = new THREE.Vector2();
-const WALLS = [[-4.25, 4.7, -.42, .42], [-6, 6, 2.28, 3.1], [4.62, 6, -.3, 3.1], ...[[-4.55, -6.7], [-2.6, -6.55], [-4.4, -4.3], [-2.3, -4.35]].map(([x, z]) => [x - .45, x + .45, z - .45, z + .45]), [5.2, 6, -4.9, -2.6], [-6, -5.1, -6.8, -5.9]];
+const WALLS = [[-4.25, 4.7, -.42, .42], [-6, 6, 2.28, 3.1], [4.62, 6, -.3, 3.1], ...[[-4.55, -6.7], [-2.6, -6.55], [-4.4, -4.3], [-2.3, -4.35]].map(([x, z]) => [x - .45, x + .45, z - .45, z + .45]), [5.2, 6, -4.9, -2.6], [-6, -5.1, -6.8, -5.9], [-5.78, -5.15, .9, 2.1]];
 const HAND = {
   init(cam) {
     const g = this.g = new THREE.Group(); cam.add(g); this.skin = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62 }); this.nail = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .22 }); this.poses = {};
@@ -25,14 +25,14 @@ const HAND = {
   },
   anchor(out) { return out.set(0, -.085, 0).applyMatrix4(this.g.matrixWorld); },
   update(dt) {
-    const cup = heldCup(), away = cup && (cup.blend > .15), on = G.held && !away && G.mode !== 'pos' && !(G.wk && !cup) ? 1 : 0; this.w = damp(this.w, on, 14, dt); const lf = G.held?.type === 'leaves' || (!G.held && this.last === 'leaves'); if (G.held) this.last = G.held.type; this.poses.hold.visible = lf; this.poses.grip.visible = !lf; this.pinch(dt); const b = S.opt.bob ? Math.sin(PL.bob) * .008 : 0, asp = innerWidth / innerHeight;
+    const cup = heldCup(), away = cup && (cup.blend > .15), on = G.held && G.held.type !== 'item' && !away && G.mode !== 'pos' && !(G.wk && !cup) ? 1 : 0; this.w = damp(this.w, on, 14, dt); const lf = G.held?.type === 'leaves' || (!G.held && this.last === 'leaves'); if (G.held) this.last = G.held.type; this.poses.hold.visible = lf; this.poses.grip.visible = !lf; this.pinch(dt); const b = S.opt.bob ? Math.sin(PL.bob) * .008 : 0, asp = innerWidth / innerHeight;
     this.g.position.set(Math.min(.25, .13 + asp * .07) + (S.opt.bob ? Math.cos(PL.bob * .5) * .006 : 0), -.215 - (1 - this.w) * .35 + b, -.5); this.g.rotation.set(.06, .1, 0); this.g.visible = this.w > .02; this.g.updateWorldMatrix(true, false);
   },
 };
 
 /* ---------- held items ---------- */
 function takeCup(size, ticket) { const c = new Cup(size); c.blend = 0; c.group.position.copy(ST['cup' + size].center); G.scene.add(c.group); G.cups.push(c); G.held = { type: 'cup', cup: c }; const t = ticket || (G.sel && !G.sel.cup ? G.sel : G.tickets.find(t => !t.cup && !NET.taken(t.num)) || G.tickets.find(t => !t.cup)); if (t) bindCup(c, t); AU.pick(); UI.dirty = true; return c; }
-function dropHeld() { const c = heldCup(); if (c) { if (c.ticket) { c.ticket.cup = null; } c.dead = true; c.dispose(); G.cups.splice(G.cups.indexOf(c), 1); } G.held = null; UI.dirty = true; }
+function dropHeld() { const c = heldCup(); if (G.held?.type === 'item') { const b = heldItem(); G.held = null; if (b && !NET.guest) { b.st = 3; b.own = 0; b.v.set(0, 0, 0); } UI.dirty = true; return; } if (c) { if (c.ticket) { c.ticket.cup = null; } c.dead = true; c.dispose(); G.cups.splice(G.cups.indexOf(c), 1); } G.held = null; UI.dirty = true; }
 function dip(st, t = .4) { const c = heldCup(); if (c) c.visit = { p: st.slot, t }; }
 function sealCup() { const c = heldCup(); c.visit = { p: ST.seal.slot, t: 1.05 }; G.lock = 1.05; after(.33, () => { ST.seal.kick = 1; }); after(.56, () => { if (!c.dead) { c.addLid(); AU.seal(); FX.burst('star', c.group.position.clone().add(new V3(0, .2, 0)), 5, { size: .03, speed: .3, color: '#fff6d8' }); UI.dirty = true; } }); }
 function updateCups(dt) {
@@ -51,11 +51,11 @@ function updateCups(dt) {
 /* ---------- using ---------- */
 const canAct = () => G.mode === 'play' && !G.paused && !(G.lock > 0);
 function findHover() {
-  if (!canAct()) return null; if (G.pour) return G.pour.st; const free = !PL.locked; _nd.set(free ? PL.mx * 2 - 1 : 0, free ? 1 - PL.my * 2 : 0); if (free && PL.touch && !PL.press) return PL.hover; _ray.setFromCamera(_nd, G.camera);
-  let best = null, bd = 1e9; for (const s of STL) { if (!s.on()) continue; const h = _ray.ray.intersectBox(s.box, _p); if (!h && !s.box.containsPoint(G.camera.position)) continue; const d = h ? h.distanceTo(G.camera.position) : 0; const flat = Math.hypot(s.center.x - PL.x, s.center.z - PL.z); s.far = flat > s.range; if (s.far && PL.locked) continue; if (s.far && flat > 9) continue; if (d < bd) { bd = d; best = s; } } return best;
+  if (!canAct()) return null; if (G.pour) return G.pour.st; const free = !PL.locked; _nd.set(free ? PL.mx * 2 - 1 : 0, free ? 1 - PL.my * 2 : 0); if (free && PL.touch && !PL.press) return PL.hover && PL.hover.on() && (G.held?.type !== 'item' || PL.hover.carry) ? PL.hover : null; _ray.setFromCamera(_nd, G.camera);
+  let best = null, bd = 1e9; const item = G.held?.type === 'item'; for (const s of STL) { if (item && !s.carry || !s.on()) continue; const h = _ray.ray.intersectBox(s.box, _p); if (!h && !s.box.containsPoint(G.camera.position)) continue; const d = h ? h.distanceTo(G.camera.position) : 0; const flat = Math.hypot(s.center.x - PL.x, s.center.z - PL.z); s.far = flat > s.range; if (s.far && PL.locked) continue; if (s.far && flat > 9) continue; if (d < bd) { bd = d; best = s; } } return best;
 }
 function press() {
-  if (!canAct() || !PL.hover) return; const s = PL.hover; if (s.far) { PL.goX = clamp(s.center.x, -4, 4.3); PL.goZ = s.center.z > 1 ? 1.65 : .95; return; }
+  if (!canAct()) return; if (G.held?.type === 'item' && (!PL.hover || PL.hover.far && !PL.touch)) return SUP.toss(); if (!PL.hover) return; const s = PL.hover; if (s.far && /^(parcel|bench|hoop|garden|window|claw|raccoon|ducks|table)/.test(s.id)) { const dx = s.center.x - PL.x, dz = s.center.z - PL.z, d = Math.hypot(dx, dz); PL.goX = PL.x + dx * (1 - 1.1 / d); PL.goZ = PL.z + dz * (1 - 1.1 / d); return; } if (s.far) { PL.goX = clamp(s.center.x, -4, 4.3); PL.goZ = s.center.z > 1 ? 1.65 : .95; return; }
   const p = s.prompt(); if (!p) return; if (!p.ok) { AU.no(); toast(p.sub ? `${p.t}. ${p.sub}` : p.t); return; }
   if (p.hold) { if (S.opt.toggle && G.pour) return endPour(); G.pour = { st: s, t: 0 }; heldCup().visit = null; } else { s.tap(); UI.dirty = true; }
 }
@@ -71,7 +71,7 @@ function updatePour(dt) {
 function updatePlayer(dt) {
   G.lock = Math.max(0, (G.lock || 0) - dt); const k = PL.keys, free = G.mode === 'play' && !G.paused; let f = 0, r = 0;
   if (free && !(G.pour) && !(G.lock > 0)) { f = (k.w ? 1 : 0) - (k.s ? 1 : 0) - PL.joy.y; r = (k.d ? 1 : 0) - (k.a ? 1 : 0) + PL.joy.x; if (k.left) PL.yaw += dt * 2.2; if (k.right) PL.yaw -= dt * 2.2; if (k.up) PL.pitch = Math.min(1.2, PL.pitch + dt * 1.6); if (k.down) PL.pitch = Math.max(-1.25, PL.pitch - dt * 1.6); }
-  const l = Math.hypot(f, r); if (l > 1) { f /= l; r /= l; } const sp = 2.75 * (S.up.shoes ? 1.3 : 1) * (S.up.skates ? 1.25 : 1) * (perk('Juno') ? 1.12 : 1) * (k.shift ? 1.35 : 1); let tx = (Math.cos(PL.yaw) * r - Math.sin(PL.yaw) * f) * sp, tz = (-Math.sin(PL.yaw) * r - Math.cos(PL.yaw) * f) * sp;
+  const l = Math.hypot(f, r); if (l > 1) { f /= l; r /= l; } const sp = 2.75 * (S.up.shoes ? 1.3 : 1) * (S.up.skates ? 1.25 : 1) * (perk('Juno') ? 1.12 : 1) * (k.shift ? 1.35 : 1) * (G.held?.type === 'item' && !S.up.gloves ? .86 : 1); let tx = (Math.cos(PL.yaw) * r - Math.sin(PL.yaw) * f) * sp, tz = (-Math.sin(PL.yaw) * r - Math.cos(PL.yaw) * f) * sp;
   if (l > .1) PL.goX = null; if (PL.goX !== null && free) { const dx = PL.goX - PL.x, dz = PL.goZ - PL.z, d = Math.hypot(dx, dz); if (d < .12) PL.goX = null; else { tx = dx / d * sp; tz = dz / d * sp; } }
   PL.vx = damp(PL.vx, tx, 13, dt); PL.vz = damp(PL.vz, tz, 13, dt); const ox = PL.x, oz = PL.z; PL.x += PL.vx * dt; PL.z += PL.vz * dt; const R = .26; PL.x = clamp(PL.x, -5.75, 5.75); PL.z = clamp(PL.z, -7.6, 2.8);
   for (const [a, b, c, d] of WALLS) { const qx = clamp(PL.x, a, b), qz = clamp(PL.z, c, d), dx = PL.x - qx, dz = PL.z - qz, e = Math.hypot(dx, dz); if (e < R) { if (e > 1e-4) { PL.x = qx + dx / e * R; PL.z = qz + dz / e * R; } else { PL.x = ox; PL.z = oz; } } }

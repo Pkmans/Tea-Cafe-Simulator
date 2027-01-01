@@ -9,7 +9,7 @@ const tolNow = () => DIFF[S.opt.diff].tol;
 
 /* ---------- Water: each tea likes its own temperature ---------- */
 const WATER = { jasmine: [80, 'Green tea scalds easily'], oolong: [89, 'Hot, not boiling'], black: [96, 'Black tea loves near boiling'], hojicha: [92, 'Roasted leaves like it hot'], matcha: [78, 'Matcha hates a boil'], pea: [94, 'Flowers need heat to turn blue'] };
-function beginBrew(b, kind, k) { b.kind = kind; b.state = 'brew'; b.t = 0; b.amt = 0; b.dinged = b.warned = false; b.str = 'mid'; b.wq = k ? k.q : 1; b.wnote = k ? k.note : ''; b.bloom = k?.bloom ? 1 : 0; b.win = BREW_WINDOW * (k?.q === 1 ? 1.3 : 1); dropHeld(); AU.scoop(); G.stats.brews++; }
+function beginBrew(b, kind, k) { b.kind = kind; b.state = 'brew'; b.t = 0; b.amt = 0; b.dinged = b.warned = false; b.str = 'mid'; b.wq = k ? k.q : 1; b.wnote = k ? k.note : ''; b.bloom = k?.bloom ? 1 : 0; b.win = BREW_WINDOW * (k?.q === 1 ? 1.3 : 1); dropHeld(); AU.scoop(); G.stats.brews++; if (NET.scope !== 'mute' || NET.host) SUP.use(kind); }
 const STRENGTH = { light: 'Light', mid: 'Balanced', strong: 'Strong' };
 const strengthAt = b => { const f = (b.t - TEAS[b.kind].brew) / b.win; return f < .34 ? 'light' : f < .67 ? 'mid' : 'strong'; };
 

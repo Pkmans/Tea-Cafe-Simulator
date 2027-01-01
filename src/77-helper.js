@@ -23,6 +23,7 @@ const WISHES = [
   { id: 'pretty', t: 'Finish 3 drinks beautifully', n: 3, pay: 6, from: 3 }, { id: 'shakes', t: 'Shake 5 drinks perfectly', n: 5, pay: 6, from: 2 },
   { id: 'tidy', t: 'Clean up 4 times', n: 4, pay: 6, from: 4 }, { id: 'streak', t: 'Reach a streak of 5', n: 5, pay: 8, from: 3, v: () => G.day.bestCombo },
   { id: 'special', t: "Sell 3 of today's special", n: 3, pay: 7, from: 4, v: () => G.day.fs || 0 }, { id: 'pets', t: 'Pet Mochi twice', n: 2, pay: 5, from: 4, ok: () => S.up.cat },
+  { id: 'throws', t: 'Throw a box onto the bench', n: 1, pay: 6, from: 5 }, { id: 'pearls', t: 'Cook a batch of pearls', n: 1, pay: 5, from: 5 }, { id: 'garden', t: 'Water the jasmine', n: 1, pay: 5, from: 6, ok: () => (S.gard?.g || 0) < 2 },
   { id: 'large', t: 'Serve 4 large cups', n: 4, pay: 6, from: 2, v: () => G.day.large || 0 },
 ];
 function pickWish(n) { const l = WISHES.filter(w => n >= w.from && (!w.ok || w.ok())); if (!l.length) return null; const w = l[(n * 5 + 1) % l.length]; return { w, base: st(w.id), done: false }; }

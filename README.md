@@ -17,6 +17,7 @@ Open `index.html` in a desktop browser. It needs an internet connection the firs
 | R | Recipe book |
 | F | Dance |
 | T | Take a photo for the scrapbook |
+| Click while carrying | Throw the box or trash bag where you are looking |
 | Right click or E | Step back from a close-up |
 | Esc or P | Pause |
 
@@ -43,11 +44,15 @@ If a connection fails, open `connection-test.html` on each side to see what the 
 - Register, kiosk and delivery orders, including orders for two
 - Upgrades, decor, shop name, cup prints, regulars with gifts, stickers and drink photos
 - Weekly seasons after day 12, each with its own street and drink
+- Tea tins that run down, and a morning van: carry or throw the boxes, slice the tape, unpack
+- Other jobs: stir pearls, grow jasmine, wash the window, throw the trash in the recycling
+- A playable claw machine and 12 little tea pals to collect
+- Daily twists that change what guests fancy
 - A helper to hire for the register, and a small wish every day
 - Hands-on drink making: heat the water, shake to a beat, pipe swirls, blossoms and hearts by hand
 - Six regulars with five-chapter stories, choices and a lasting perk each
 - Co-op for up to four: one player hosts, the others join with a link
-- Surprise events: school rush, golden hour, power cut, health inspector, duck parade, visiting star
+- Surprise events: school rush, golden hour, power cut, health inspector, duck parade, visiting star, a raccoon after the tip jar
 - Five perfect drinks in a row puts you in the flow, with bigger tips for a while
 
 Progress is saved in the browser at the end of each day.
@@ -73,6 +78,8 @@ The scripts are joined in filename order and share one scope, so there are no im
 | `42-looks.js` | The character creator and its parts |
 | `55-decor.js` | Theme repainting, extra decor, the bunny robot |
 | `76-fun.js` | Flow, ducks, dancing, photos |
+| `78-supply.js` | Tea stock, the van, boxes to carry, throw and open |
+| `79-jobs.js` | Pearls, jasmine, window, raccoon, claw machine, tea pals, daily twists |
 | `40-people.js`, `50-shop.js` | Guests' looks, the room, the street, lighting |
 | `60-stations.js` | Everything behind the bar you can use |
 | `72-story.js` | The regulars' stories and their usual orders |

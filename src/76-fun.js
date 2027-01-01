@@ -8,7 +8,7 @@ const FLOW = 24;
 function startFlow() { G.flow = FLOW; UI.banner('In the flow!'); AU.fanfare(); bump('flow'); for (const p of G.guests) if (['wait', 'queue', 'sit'].includes(p.state)) { p.p.act = 'dance'; p.p.actT = 4; } UI.dirty = true; }
 function updateFun(dt) {
   if (G.flow > 0) { if (!NET.guest) G.flow = Math.max(0, G.flow - dt); if (Math.random() < dt * 16) FX.emit('heart', _p.set(rand(-4.4, 4.2), 3.1, rand(-6.5, 1.8)), { size: rand(.04, .08), color: pick(['#ffb0c4', '#ffd98a', '#ffffff', '#cfc4f2']), vy: -.55, vx: rand(-.1, .1), life: 3, spin: rand(-2, 2) }); if (G.flow <= 0) UI.dirty = true; }
-  document.body.classList.toggle('flow', G.flow > 0); updateDucks(dt); updateDance(dt);
+  document.body.classList.toggle('flow', G.flow > 0); updateDucks(dt); updateDance(dt); SUP.update(dt); Jobs.update(dt);
 }
 
 /* ---------- Duck parade ---------- */

@@ -39,6 +39,17 @@ const STICKERS = [
   ['dance', 'Dance floor', 'Get the shop dancing 5 times', 'heart', '#d9c4ec', () => st('dance') >= 5],
   ['snap', 'Say cheese', 'Take 5 photos', 'star', '#bcd3ea', () => st('snaps') >= 5],
   ['pack', 'Bigger menu', 'Own all three ingredient packs', 'book', '#f8b8c0', () => S.up.pk_berry && S.up.pk_matcha && S.up.pk_star],
+  ['boxes', 'Special delivery', 'Unpack 12 boxes', 'bag', '#e6c79c', () => st('boxes') >= 12],
+  ['gentle', 'Handle with care', 'Unpack 3 fragile parcels without a chip', 'heart', '#ffd0c4', () => st('gentle') >= 3],
+  ['throw', 'Special throws', 'Throw 3 boxes straight onto the bench', 'star', '#ffd98a', () => st('throws') >= 3],
+  ['swish', 'Nothing but net', 'Throw 3 trash bags into the recycling', 'star', '#a9cdb8', () => st('swish') >= 3],
+  ['bandit', 'Caught red-handed', 'Catch the raccoon', 'bag', '#cfcbd6', () => st('raccoon') >= 1],
+  ['bandit2', 'Friends with Bandit', 'Catch the raccoon 3 times', 'heart', '#d9c4ec', () => st('raccoon') >= 3],
+  ['green', 'Green fingers', 'Pick the jasmine 3 times', 'leaf', '#cfe0a4', () => st('harvest') >= 3],
+  ['window', 'Crystal clear', 'Wash the window 3 times', 'home', '#bcd3ea', () => st('windows') >= 3],
+  ['claw', 'Steady claw', 'Win 3 bears', 'heart', '#f8b8c0', () => st('claw') >= 3],
+  ['pal6', 'Shelf life', 'Collect 6 tea pals', 'star', '#ffe08a', () => Pals.got() >= 6],
+  ['pal12', 'The whole gang', 'Collect all 12 tea pals', 'star', '#ffcf5c', () => Pals.got() >= 12],
   ['gold', 'Golden Leaf', 'Win the festival award', 'leaf', '#ffcf5c', () => S.golden],
 ];
 function checkStickers() { if (NET.guest) return; S.stick ||= {}; for (const [id, name, , ic, bg, ok] of STICKERS) if (!S.stick[id] && ok()) { S.stick[id] = 1; const now = performance.now(), at = Math.max(now, checkStickers.free || 0); checkStickers.free = at + 3600; setTimeout(() => { const e = document.createElement('div'); e.className = 'newst' + (INPLAY.includes(G.mode) && !PL.touch ? '' : ' hi'); e.innerHTML = `<i style="background:${bg}">${icon(ic)}</i><span>New sticker<b>${name}</b></span>`; document.body.append(e); AU.ready(); setTimeout(() => e.classList.add('out'), 3400); setTimeout(() => e.remove(), 3900); }, at - now); } }
@@ -51,9 +62,10 @@ function chapters(n) { const c = storyAt(n), a = S.story?.[n]?.a || [], Q = STOR
 const Scrap = {
   tab: 'st',
   open() {
-    const got = STICKERS.filter(s => S.stick?.[s[0]]).length, tabs = [['st', `Stickers ${got}/${STICKERS.length}`], ['fr', 'Friends'], ['al', `Photos ${S.album.length + (S.snaps?.length || 0)}`]];
+    const got = STICKERS.filter(s => S.stick?.[s[0]]).length, tabs = [['st', `Stickers ${got}/${STICKERS.length}`], ['fr', 'Friends'], ['pa', `Tea pals ${Pals.got()}/${PALS.length}`], ['al', `Photos ${S.album.length + (S.snaps?.length || 0)}`]];
     const body = { st: () => `<div class="stks">${STICKERS.map(([id, n, d, ic, bg]) => { const on = S.stick?.[id]; return `<div class="${on ? 'on' : ''}"><i style="background:${on ? bg : '#e4d8bd'}">${icon(ic)}</i><b>${n}</b><small>${d}</small></div>`; }).join('')}</div>`,
       fr: () => `<div class="frs">${REGULARS.map(r => { const f = FRIENDS[r.name], h = hearts(r.name), g = S.gifts[r.name]; return `<div><img alt="" src="${friendPic(r.name)}"><div><b>${r.name}</b><span class="hr">${'♥'.repeat(h)}<s>${'♥'.repeat(5 - h)}</s></span><p>${h ? `The usual: ${usualText(r)}.` : 'You have not met properly yet.'}</p><p class="g">${g ? `Gave you a ${f.gift.toLowerCase()}. ${f.note}` : h ? `${Math.max(1, 3 - h)} more great ${3 - h <= 1 ? 'cup' : 'cups'} and they will bring something.` : `Drops in from day ${r.day}.`}</p>${chapters(r.name)}</div></div>`; }).join('')}</div>`,
+      pa: () => Pals.html(),
       al: () => S.album.length || S.snaps?.length ? `<div class="alb">${[...(S.snaps || [])].reverse().map((a, i) => `<div class="pola sn" style="transform:rotate(${[1.5, -2, 2, -1][i % 4]}deg)"><img alt="Shop photo" src="${a.img}">${/claude/.test(location.hostname) ? '' : `<a class="btn sm" download="petal-and-cloud.jpg" href="${a.img}">Save</a>`}</div>`).join('')}${[...S.album].reverse().map((a, i) => `<div class="pola" style="transform:rotate(${[-2, 1.5, -1, 2.2][i % 4]}deg)"><img alt="" src="${a.img}"><b>${esc(a.r)}</b>Day ${a.d}, for ${esc(a.n)}</div>`).join('')}</div>` : '<p class="lead">Your best cup of each day gets its photo here. You can also take your own: press T in the shop.</p>' }[this.tab]();
     UI.modal(`<div class="panel card x"><div class="top"><h2>Scrapbook</h2><button class="btn jade" data-x>Close</button></div><div class="tabs">${tabs.map(([k, l]) => `<button data-k="${k}" class="${k === this.tab ? 'on' : ''}">${l}</button>`).join('')}</div>${body}</div>`, m => m.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { this.tab = b.dataset.k; AU.click(); this.open(); $('#modal .panel').style.animation = 'none'; }));
   },
