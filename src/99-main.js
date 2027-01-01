@@ -40,7 +40,7 @@ function step(dt) {
     else { if (G.mode === 'menu') { menuAmbience(dt); G.menuT += dt; // three slow shots: finished drinks, the room, the bar
       const L = 13, n = Math.floor(G.menuT / L) % 3, f = (G.menuT % L) / L - .5, tall = innerWidth < innerHeight; $('#fade').style.opacity = clamp((Math.abs(f) - .46) / .04) * (G.menuT < 1 ? 0 : 1);
       const sh = [[[1.62 + f * .3, 1.3, -.92], [tall ? 1.44 : 1.7 + f * .08, 1.17, .1]], [[2.9 + f * .9, 1.75, .3], [-.7 + f * .8, 1.25, -6.2]], [[-2.2 + f * 1.2, 1.9, -5.4], [.2 + f * .6, 1.35, .8]]][n]; G.cine = { p: new V3(...sh[0]), l: new V3(...sh[1]), w: 1 }; } Helper.update(dt); ME.update(dt); if (G.mode === 'me') { MEUI.cam(); MEUI.update(); } for (const g of G.guests) g.update(dt); for (let i = G.guests.length - 1; i >= 0; i--) if (G.guests[i].gone) { G.guests[i].dispose(); G.guests.splice(i, 1); } updateStations(dt); HAND.g.visible = false; updateCups(dt); if (G.cine) { G.camera.position.lerp(G.cine.p, G.mode === 'menu' ? 1 : 1 - Math.exp(-3 * dt)); _m.lookAt(G.camera.position, G.cine.l, _up); _q2.setFromRotationMatrix(_m); G.camera.quaternion.slerp(_q2, G.mode === 'menu' ? 1 : 1 - Math.exp(-4 * dt)); if (Math.abs(G.camera.fov - 52) > .1) { G.camera.fov = damp(G.camera.fov, 52, 4, dt); G.camera.updateProjectionMatrix(); } } PL.hover = null; }
-    if (['menu', 'card', 'summary', 'store'].includes(G.mode) && (G.warmT = (G.warmT || 0) + dt) > .7) { G.warmT = 0; warmSculpts(); }
+    if (['menu', 'card', 'summary', 'store'].includes(G.mode) && (G.warmT = (G.warmT || 0) + dt) > .3) { G.warmT = 0; warmSculpts(); }
     updateShop(dt); if (INPLAY.includes(G.mode)) updateFun(dt); FX.update(dt);
   }
   const h = PL.hover && !PL.hover.far && G.mode === 'play' && !G.pour ? PL.hover : null; if (h !== outl) { outl?.outl.forEach(m => m.visible = false); outl = h; h?.outl.forEach(m => m.visible = true); }
@@ -51,10 +51,11 @@ function draw() { // shadows refresh every second frame, which halves their cost
 let last = 0;
 // Automatic graphics: start in the middle, step up only when frames are fast, step down within seconds when they are not
 function tuneQuality(raw) {
-  G.qT += Math.min(raw, 1); G.qN++; if (G.qT < (G.qW ? 1.6 : 2.6) || G.qN < 4) return; const avg = G.qT / G.qN, warm = G.qW; G.qT = 0; G.qN = 0; G.qW = true; if (!warm || !['play', 'menu'].includes(G.mode)) return; // the first window includes shader set-up
+  if (!document.hasFocus() || raw > .6) { G.qT = G.qN = 0; G.qW = false; return; } // a covered window crawls on any computer, so learn nothing from it
+  G.qT += raw; G.qN++; if (G.qT < (G.qW ? 1.6 : 2.6) || G.qN < 4) return; const avg = G.qT / G.qN, warm = G.qW; G.qT = 0; G.qN = 0; G.qW = true; if (!warm || !['play', 'menu'].includes(G.mode)) return; // the first window includes shader set-up
   const auto = S.opt.quality === 'auto', to = q => { G.q = q; G.qW = false; S.opt.qstart = q; applyQuality(); Store.save(); };
-  if (avg > 1 / 30) { if (auto && G.q !== 'low') { G.qmax = G.q === 'high' ? 'medium' : 'low'; to(G.qmax); } else if ((G.dyn || 1) > .7) { G.dyn = (G.dyn || 1) * .8; applyQuality(); G.qW = false; } }
-  else if (auto && avg < 1 / 54 && G.mode === 'menu' && G.q === 'medium' && !G.qmax && !PL.touch) to('high');
+  if (avg > 1 / 30) { if (auto && G.q !== 'low') { G.qmax = G.q === 'high' ? 'medium' : 'low'; if (G.qmax === 'low') S.opt.qdrop = (S.opt.qdrop || 0) + 1; to(G.qmax); } else if ((G.dyn || 1) > .7) { G.dyn = (G.dyn || 1) * .8; applyQuality(); G.qW = false; } }
+  else if (auto && avg < 1 / 54 && G.mode === 'menu' && !G.qmax && !PL.touch) { if (G.q === 'medium') to('high'); else if (G.q === 'low' && (S.opt.qdrop || 0) < 3) to('medium'); }
 }
 const GUARD = 'petal-and-cloud-boot';
 function crashGuard() { // if the last visit never got past its first seconds, start light

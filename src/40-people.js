@@ -151,5 +151,5 @@ class Person {
 }
 
 /* Sculpt the remaining styles quietly while menus are open, so nobody hitches in mid-shift */
-const warmList = () => [...HAIRSTYLES.filter(h => !['cap', 'beanie'].includes(h)), 'under'].map(h => ['hair:' + h, () => hairGeo(h)]).concat(Object.keys(HATS).map(h => ['hat:' + h, HATS[h]]), Object.keys(PART).map(k => [k, PART[k]]));
+const warmList = () => [['extras', () => { new Person({ ...randLook(), tie: '#c24b3a', scarf: true, capC: '#ff8a6b', apron: '#ffffff' }).dispose(); return 1; }], ...['long', 'wavy', 'hime', 'low', 'braid', 'bob'].map(h => ['hair:' + h + '~', () => hairGeo(h + '~')]), ...HAIRSTYLES.filter(h => !['cap', 'beanie'].includes(h)), 'under'].map(h => ['hair:' + h, () => hairGeo(h)]).concat(Object.keys(HATS).map(h => ['hat:' + h, HATS[h]]), Object.keys(PART).map(k => [k, PART[k]]));
 function warmSculpts() { if (HAND.mk && !HAND.poses.pinch) { HAND.mk('pinch').visible = false; return true; } warmSculpts.q ||= warmList(); while (warmSculpts.q.length) { const [k, f] = warmSculpts.q.shift(); if (!_sc[k]) { sculpted(k, f); return true; } } return false; }
