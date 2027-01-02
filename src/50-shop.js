@@ -85,9 +85,12 @@ function buildShop(scene) {
   const mg = new THREE.Mesh(new THREE.CircleGeometry(1.2, 56), new THREE.MeshStandardMaterial({ map: scene2, roughness: .9, emissive: '#ffffff', emissiveMap: scene2, emissiveIntensity: .3 })); mg.position.set(-5.965, 1.72, -5.4); mg.rotation.y = Math.PI / 2; root.add(mg);
   k.tor('wood', oakD, 1.24, .085, -5.93, 1.72, -5.4, 0, Math.PI / 2, 0, 60); k.tor('metal', brass, 1.14, .014, -5.9, 1.72, -5.4, 0, Math.PI / 2, 0, 60);
   // bonsai in front of the moon gate
-  k.lat('gloss', '#2c6f5e', [[0, 0], [.2, 0], [.29, .16], [.27, .34], [.24, .34], [.22, .28], [0, .27]], -5.45, 0, -6.35); k.cyl('matte', '#6b4530', .035, .06, .7, -5.45, .6, -6.35, 10, 0, 0, .15); k.cyl('matte', '#6b4530', .02, .035, .6, -5.42, 1.05, -6.15, 8, .7, 0, 0); k.cyl('matte', '#6b4530', .02, .03, .5, -5.5, 1.1, -6.5, 8, -.6, 0, .1);
-  k.add(tube([[-5.45, .25, -6.35], [-5.4, .55, -6.33], [-5.5, .85, -6.25], [-5.4, 1.12, -6.1], [-5.38, 1.3, -5.98]], .036, 24, 10), 'matte', '#6b4530'); k.add(tube([[-5.47, .8, -6.27], [-5.5, 1.0, -6.45], [-5.42, 1.18, -6.6]], .024, 14, 8), 'matte', '#6b4530');
-  for (const [x, y, z, r] of [[-5.35, 1.42, -5.95, .27], [-5.4, 1.32, -6.6, .24], [-5.42, 1.62, -6.28, .29], [-5.3, 1.22, -6.25, .17]]) { PT.leaves(k, x, y, z, r, 95, .085, ['#6fae74', '#5a9a68', '#86bf7f', '#4c8a5a'], .8); for (let i = 0; i < 9; i++) { const a = i * 2.4, q = r * .62; PT.flower(k, [x + Math.cos(a) * q * .8 + .05, y + rand(-.05, .14), z + Math.sin(a) * q], [Math.cos(a) + .6, .8, Math.sin(a)], .036, '#fffaf0'); } }
+  k.lat('gloss', '#2c6f5e', [[0, 0], [.2, 0], [.29, .16], [.27, .34], [.24, .34], [.22, .28], [0, .27]], -5.45, 0, -6.35); k.cyl('matte', '#4a3226', .225, .225, .02, -5.45, .275, -6.35, 32);
+  { // jasmine tree: one smooth trunk that splits into three, each branch ending inside its own crown
+    const X = -5.45, Z = -6.35, B = [chain([[0, .2, 0], [.03, .5, .01], [-.02, .8, .02], [.01, .98, .03]], [.058, .046, .042, .038], .02), chain([[.01, .96, .03], [.05, 1.14, .18], [.08, 1.34, .32]], [.034, .026, .015], .02), chain([[.0, .94, .02], [.01, 1.1, -.14], [.03, 1.28, -.27]], [.032, .024, .014], .02), chain([[.01, .98, .03], [-.01, 1.3, .03], [.03, 1.62, .02]], [.032, .025, .013], .02)];
+    k.add(sculpt((x, y, z) => smin(smin(B[0](x, y, z), B[1](x, y, z), .05), smin(B[2](x, y, z), B[3](x, y, z), .05), .05), [-.12, .16, -.36], [.18, 1.7, .42], .017, { ao: .03 }), 'matte', '#7a5238', X, 0, Z);
+    for (const [x, y, z, r] of [[.09, 1.4, .36, .25], [.05, 1.34, -.3, .23], [.04, 1.7, .03, .28], [.13, 1.3, .04, .17]]) { k.sph('matte', '#3f7d55', r * .74, X + x, y, Z + z, 1, .82, 1, 18); PT.leaves(k, X + x, y, Z + z, r * 1.5, 190, .105, ['#6fae74', '#5a9a68', '#86bf7f', '#4c8a5a'], .55); for (let i = 0; i < 10; i++) { const a = i * 2.4, u = .25 + .75 * (i % 4) / 3, q = r * Math.sqrt(1 - u * u * .8); PT.flower(k, [X + x + Math.cos(a) * q, y + r * u * .86, Z + z + Math.sin(a) * q], [Math.cos(a) * q * 4, .5 + u, Math.sin(a) * q * 4], .042, '#fffaf0'); } }
+  }
 
   /* ----- seating ----- */
   SHOP.tables = [];
@@ -112,14 +115,14 @@ function buildShop(scene) {
   SHOP.boardTex = canvasTex(1024, 420, () => {}); { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .615), new THREE.MeshBasicMaterial({ map: SHOP.boardTex, toneMapped: false })); m.position.set(5.9, 2.3, -3.6); m.rotation.y = -Math.PI / 2; root.add(m); k.box('satin', '#2b2b30', .05, .69, 1.58, 5.94, 2.3, -3.6, .02); }
 
   // chalkboard with today's special, on the wall by the register
-  SHOP.chalk = canvasTex(512, 720, () => {}); { const m = new THREE.Mesh(new THREE.PlaneGeometry(.72, 1.01), new THREE.MeshStandardMaterial({ map: SHOP.chalk, roughness: .95 })); m.position.set(5.955, 1.72, -1.25); m.rotation.y = -Math.PI / 2; root.add(m); k.box('wood', oakD, .04, 1.13, .84, 5.975, 1.72, -1.25, .012); }
+  SHOP.chalk = canvasTex(512, 720, () => {}); { const m = new THREE.Mesh(new THREE.PlaneGeometry(.72, 1.01), new THREE.MeshStandardMaterial({ map: SHOP.chalk, roughness: .95 })); m.position.set(5.946, 1.72, -1.25); m.rotation.y = -Math.PI / 2; root.add(m); k.box('wood', oakD, .04, 1.13, .84, 5.975, 1.72, -1.25, .012); }
   // shelf for gifts from regulars, end wall of the bar
   k.box('wood', oak, .24, .04, 1.9, -5.87, 1.42, 1.62, .012); for (const z of [.9, 2.3]) k.box('metal', brass, .18, .14, .02, -5.88, 1.33, z, .004);
   /* ----- hanging greenery at the window ----- */
   for (const x of [-5.4, -1.9, 1.7, 4.7]) for (let i = 0; i < 9; i++) { const yy = 2.76 - i * .075; PT.leaves(k, x + Math.sin(i * 1.3) * .05, yy, fz + .14, .05, 7, .075, ['#5a9a68', '#6fae74', '#7cb97a'], -.4); }
   root.add(k.build());
   // plants on the floor
-  const p = new Kit(); for (const [x, z, s] of [[5.55, -7.45, 1], [-5.55, -7.5, .9], [1.75, -7.5, .8], [-5.6, -.75, .85]]) { p.lat('gloss', '#ffb59b', spl([[.0, 0], [.15 * s, .004], [.2 * s, .12 * s], [.225 * s, .27 * s], [.24 * s, .3 * s]], 26).concat([[.225 * s, .3 * s], [.2 * s, .27 * s], [0, .265 * s]]), x, 0, z, 38); p.cyl('matte', '#4a3226', .198 * s, .198 * s, .01, x, .272 * s, z, 28); p.tor('gloss', '#fff3df', .216 * s, .007 * s, x, .2 * s, z, Math.PI / 2, 0, 0, 38); for (let i = 0; i < 17; i++) { const a = i * 2.4, l = rand(.62, .98) * s, lean = .15 + (i / 17) * .85, g = leafGeo(l, .075 * s, .42, 9); g.translate(0, 0, l / 2); p.add(g, 'leaf', pick(['#4f8f5d', '#5fa56b', '#3f7d55', '#6db574']), x + Math.sin(a) * .04, .27 * s, z + Math.cos(a) * .04, -Math.PI / 2 + lean, a, 0); } }
+  const p = new Kit(); for (const [x, z, s] of [[5.55, -7.45, 1], [-5.55, -7.5, .9], [1.75, -7.5, .8], [-5.6, -.75, .85]]) { p.lat('gloss', '#ffb59b', spl([[.0, 0], [.15 * s, .004], [.2 * s, .12 * s], [.225 * s, .27 * s], [.24 * s, .3 * s]], 26).concat([[.225 * s, .3 * s], [.2 * s, .27 * s], [0, .265 * s]]), x, 0, z, 38); p.cyl('matte', '#4a3226', .198 * s, .198 * s, .01, x, .272 * s, z, 28); p.tor('gloss', '#fff3df', .216 * s, .007 * s, x, .2 * s, z, Math.PI / 2, 0, 0, 38); PT.potted(p, x, .265 * s, z, s); }
   root.add(p.build());
 
   buildKiosks(root); buildStreet(scene); buildDecor(root); buildDecor2(root); buildGifts(root); buildLights(scene);

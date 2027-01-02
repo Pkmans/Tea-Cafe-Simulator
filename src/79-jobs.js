@@ -127,6 +127,7 @@ Object.assign(AU, {
 
 /* ---------- pearls: stir in slow circles until they float ---------- */
 WORK.cook = {
+  hint: w => w.fin ? '' : 'circle',
   begin(w) { const [x, z] = w.st.bin; w.x = x; w.z = z; w.p = 0; w.an = null; w.idle = 0; w.sp = 0; w.sa = 0; w.ok = true; w.cur0 = .25; w.st.g.visible = false; G.modeSlot = new V3(x - .3, CT + .003, 2.42);
     if (!WP.pan) { const g = WP.pan = new THREE.Group(), k = new Kit(); k.cyl('satin', '#2b2b30', .16, .165, .02, 0, .01, 0, 40); k.lat('metal', '#d98a5a', spl([[0, 0], [.13, 0], [.148, .02], [.15, .13], [.157, .136]], 24).concat([[.146, .136], [.14, .03], [.12, .012], [0, .012]]), 0, .022, 0, 44); for (const s of [-1, 1]) k.add(tube([[s * .148, .12, -.03], [s * .19, .125, -.02], [s * .19, .125, .02], [s * .148, .12, .03]], .008, 14, 8), 'metal', '#e3b053'); g.add(k.build(false)); WP.syr = new THREE.Mesh(new THREE.CircleGeometry(.143, 44), new THREE.MeshStandardMaterial({ roughness: .34, color: '#c98a4a', envMapIntensity: .5 })); WP.syr.rotation.x = -Math.PI / 2; WP.syr.position.y = .115; g.add(WP.syr); const im = WP.prl = new THREE.InstancedMesh(new THREE.SphereGeometry(.0135, 14, 10), new THREE.MeshStandardMaterial({ color: '#2a1510', roughness: .1 }), 46); im.frustumCulled = false; g.add(im); WP.ps = Array.from({ length: 46 }, (_, i) => ({ r: Math.sqrt((i + .5) / 46) * .125, a: i * 2.4, k: rand(1), b: rand(6) })); const s = new Kit(); s.cap('wood', '#c98f58', .0095, .27, 0, .19, 0); s.sph('wood', '#c98f58', .03, 0, .035, 0, 1, .55, .75, 18); g.add(WP.spoon = s.build(false)); WP.ring = new THREE.Mesh(new THREE.TorusGeometry(.153, .004, 8, 50), new THREE.MeshBasicMaterial({ color: '#ff7a45', toneMapped: false })); WP.ring.rotation.x = Math.PI / 2; WP.ring.position.y = .021; g.add(WP.ring); G.scene.add(g); }
     WP.pan.visible = true; WP.pan.position.set(x, CT, z); workCam(x, CT + .66, 1.93, x, CT + .06, 2.58); },
@@ -145,6 +146,7 @@ WORK.cook = {
 const aimZ = z => { _nd.set(PL.mx * 2 - 1, 1 - PL.my * 2); _ray.setFromCamera(_nd, G.camera); const r = _ray.ray, t = (z - r.origin.z) / (r.direction.z || -1e-6); return t > 0 && t < 5 ? [r.origin.x + r.direction.x * t, r.origin.y + r.direction.y * t] : null; };
 function canModel() { const k = new Kit(); k.lat('metal', '#8fd0c0', spl([[0, 0], [.07, 0], [.078, .02], [.07, .12], [.055, .135]], 18).concat([[0, .13]]), 0, -.065, 0, 32); k.add(tube([[-.066, -.03, 0], [-.12, .01, 0], [-.165, .075, 0]], .0095, 14, 10), 'metal', '#8fd0c0'); k.cyl('metal', '#e3b053', .03, .012, .03, -.178, .092, 0, 20, 0, 0, .85); k.add(tube([[.06, .05, 0], [.12, .07, 0], [.12, 0, 0], [.068, -.03, 0]], .0085, 18, 9), 'metal', '#e3b053'); k.add(tube([[-.04, .07, 0], [0, .12, 0], [.045, .07, 0]], .0075, 14, 9), 'metal', '#e3b053'); return k.build(false); }
 WORK.water = {
+  hint: w => w.fin ? '' : 'hold',
   begin(w) { w.s3 = [0, 0, 0]; w.x = POTS[1]; w.til = 0; w.cur0 = .25; w.back = false; w.ad = 0; if (!WP.can) { WP.can = canModel(); G.scene.add(WP.can); } WP.can.visible = true; Jobs.can.visible = false; workCam(WIN.x - .16, 1.36, -6.72, WIN.x - .13, .9, potZ); },
   move(w, dt) {
     if (w.cur0 > 0 && (w.cur0 -= dt) <= 0) cursorTo(POTS[0], 1.1, potZ); const a = aimZ(potZ); if (w.auto && w.down) { const i = w.s3.findIndex(s => s < 1); w.x = damp(w.x, POTS[i < 0 ? 2 : i], 9, dt); } else if (a && !(w.cur0 > 0)) w.x = damp(w.x, clamp(a[0], POTS[0] - .2, POTS[2] + .2), 16, dt); w.til = damp(w.til, w.down && !w.fin ? 1 : 0, 12, dt); const C = WP.can, cx = w.x + .185, cy = 1.18; C.position.set(cx, cy, potZ + .05); C.rotation.z = w.til * .62; const nx = w.x + .005 + (1 - w.til) * .01, ny = cy + .07 - w.til * .11;
@@ -155,6 +157,7 @@ WORK.water = {
 
 /* ---------- the window: wipe every bit of it ---------- */
 WORK.wash = {
+  hint: w => w.fin ? '' : 'slide',
   begin(w) { w.cells = new Uint8Array(20 * 14); w.n = 0; w.cur0 = .25; w.back = false; w.p = [WIN.x, WIN.y]; w.q = null; if (!WP.sqg) { const k = new Kit(); k.box('satin', '#ff8a6b', .24, .03, .02, 0, 0, .02, .008); k.box('matte', '#3b3f42', .24, .02, .008, 0, 0, .004, .002); k.cap('satin', '#8fd0c0', .013, .12, 0, -.07, .045, .5); WP.sqg = k.build(false); G.scene.add(WP.sqg); } WP.sqg.visible = true; workCam(WIN.x, WIN.y + .02, WIN.z + (innerWidth < innerHeight ? 1.75 : 1.28), WIN.x, WIN.y, WIN.z); if (!Jobs.pane.visible) Jobs.smudge(); },
   move(w, dt) {
     if (!G.win && !w.fin) return endWork(); if (w.cur0 > 0 && (w.cur0 -= dt) <= 0) cursorTo(WIN.x - .6, WIN.y + .45, WIN.z); let a = aimZ(WIN.z); if (w.auto && w.down) { w.ap = (w.ap || 0) + dt * 1.5; const r = Math.floor(w.ap / 1.25), f = w.ap / 1.25 % 1; a = [WIN.x + (r % 2 ? .5 - f : f - .5) * WIN.w * 1.05, WIN.y + WIN.h * (.46 - (r % 7) * .155)]; } if (!a) return; a = [clamp(a[0], WIN.x - WIN.w / 2, WIN.x + WIN.w / 2), clamp(a[1], WIN.y - WIN.h / 2, WIN.y + WIN.h / 2)]; const o = [...w.p], k = 1 - Math.exp(-28 * dt); w.p = [lerp(o[0], a[0], k), lerp(o[1], a[1], k)]; const v = Math.hypot(w.p[0] - o[0], w.p[1] - o[1]), M = WP.sqg; w.tl = damp(w.tl || 0, clamp((w.p[0] - o[0]) * -9, -.9, .9), 10, dt); M.position.set(w.p[0], w.p[1], WIN.z + (w.down ? .012 : .06)); M.rotation.z = w.tl; showHand(w, 'grip', w.p[0] + Math.sin(w.tl) * .1, w.p[1] - .125, WIN.z + .1, .95, .5, .1, w.tl * .6);
@@ -165,6 +168,7 @@ WORK.wash = {
 
 /* ---------- claw machine: steer, drop, hope ---------- */
 WORK.claw = {
+  hint: w => w.s === 'aim' ? 'click' : '',
   begin(w) { const C = SHOP.clawM, u = C.userData; w.x = 0; w.z = 0; w.s = 'aim'; w.y = 1.5; w.cur0 = .25; w.back = false; w.sw = 0; w.left = 18; workCam(u.x, 1.72, u.z + (innerWidth < innerHeight ? 1.95 : 1.5), u.x, 1.2, u.z); const L = Claw.list; if (L.filter(p => !p.won).length < 4) Claw.fill(); AU.coin(); },
   down(w) { if (w.s === 'aim' && w.t > .5) { w.s = 'drop'; AU.tone(300, .3, { v: .08, to: 160, type: 'square' }); } },
   move(w, dt) {
