@@ -3546,6 +3546,7 @@ const UI = {
   },
   reGear() { if ($('#modal [data-w]') || $('#modal .list.gr')) { const y = $('#modal .list.gr')?.scrollTop || 0; this.closeTop(); this.gear(); const l = $('#modal .list.gr'); if (l) l.scrollTop = y; } },
   reStore() { // draw the store again without losing your place or what you are typing
+    { const m = $('#dc-shop small'); if (m) m.textContent = $$$(S.money); }
     if (G.mode !== 'store' || !$('#store').classList.contains('on')) return; const l = $('#store .list'), y = l?.scrollTop || 0, a = document.activeElement, f = a?.id && a.closest?.('#store') && a.tagName === 'INPUT' ? [a.id, a.value, a.selectionStart] : null; if (a && f) a.onchange = null; this.cupPic = null; this.store(); if ($('#store .list')) $('#store .list').scrollTop = y; $('#store .panel').style.animation = 'none'; const n = f && document.getElementById(f[0]); if (n) { n.value = f[1]; n.focus(); try { n.setSelectionRange(f[2], f[2]); } catch { /* not a text box */ } }
   },
   storeTab: 'gear',
@@ -3662,7 +3663,7 @@ function toggleUp(id, then) { const go = () => { shopDo('up', id); if (!NET.gues
    What a guest does to shared things travels as a numbered "op"; the host
    answers with snapshots that say which op they include.
    ============================================================ */
-const BUILD = 'b7afe905', PAGE = 'https://pkmans.github.io/Tea-Cafe-Simulator/', PEERJS = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', 'sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu'];
+const BUILD = '995969ef', PAGE = 'https://pkmans.github.io/Tea-Cafe-Simulator/', PEERJS = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', 'sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu'];
 const CALLS = ['On it!', 'Need a hand here', 'Nice one!', 'Brew more tea'], MOODS = ['neutral', 'happy', 'meh', 'angry'], ACTS = [null, 'phone', 'look', 'stretch', 'chat', 'photo', 'dance'];
 const SHARED_AU = ['ready', 'good', 'bad', 'bell', 'cash', 'door', 'talk', 'print', 'coin', 'warn', 'fanfare', 'purr', 'fire', 'tone', 'hiss', 'tick', 'spare'];
 const v3 = a => new V3(+a[0] || 0, +a[1] || 0, +a[2] || 0), r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000;

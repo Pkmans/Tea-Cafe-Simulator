@@ -79,6 +79,7 @@ const UI = {
   },
   reGear() { if ($('#modal [data-w]') || $('#modal .list.gr')) { const y = $('#modal .list.gr')?.scrollTop || 0; this.closeTop(); this.gear(); const l = $('#modal .list.gr'); if (l) l.scrollTop = y; } },
   reStore() { // draw the store again without losing your place or what you are typing
+    { const m = $('#dc-shop small'); if (m) m.textContent = $$$(S.money); }
     if (G.mode !== 'store' || !$('#store').classList.contains('on')) return; const l = $('#store .list'), y = l?.scrollTop || 0, a = document.activeElement, f = a?.id && a.closest?.('#store') && a.tagName === 'INPUT' ? [a.id, a.value, a.selectionStart] : null; if (a && f) a.onchange = null; this.cupPic = null; this.store(); if ($('#store .list')) $('#store .list').scrollTop = y; $('#store .panel').style.animation = 'none'; const n = f && document.getElementById(f[0]); if (n) { n.value = f[1]; n.focus(); try { n.setSelectionRange(f[2], f[2]); } catch { /* not a text box */ } }
   },
   storeTab: 'gear',
