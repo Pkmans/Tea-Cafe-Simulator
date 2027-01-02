@@ -41,7 +41,7 @@ function sculpt(f, lo, hi, cell, o = {}) {
   }
   const G3 = new THREE.BufferGeometry(); G3.setAttribute('position', new THREE.BufferAttribute(pos, 3)); G3.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); G3.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); G3.setAttribute('color', new THREE.BufferAttribute(col, 3)); G3.setIndex(idx); G3.userData.vc = true; return G3;
 }
-const _sc = {}; const COARSE = /^(tee|hoodie|shirt|sweater|jacket|inner|overalls|hips|sleeve|leg|bareleg|shoe|sole|arm|apron)/, sculpted = (key, make) => { if (_sc[key]) return _sc[key]; sculpt.k = COARSE.test(key) ? 1.22 : 1; try { return _sc[key] = make(); } finally { sculpt.k = 1; } };        // cached by name
+const _sc = {}; const COARSE = /^(tee|hoodie|shirt|sweater|inner|overalls|hips|sleeve|leg|bareleg|shoe|sole|arm|apron)/, sculpted = (key, make) => { if (_sc[key]) return _sc[key]; sculpt.k = COARSE.test(key) ? 1.22 : 1; try { return _sc[key] = make(); } finally { sculpt.k = 1; } };        // cached by name
 const rgb = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }, mixc = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 
 /* ---------- The barista's hand, three poses ---------- */
